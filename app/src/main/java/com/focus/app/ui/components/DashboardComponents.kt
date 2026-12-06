@@ -305,6 +305,8 @@ fun CompactTaskCard(
 fun MomentumCard(
     momentumScore: Int,
     activityPoints: List<Float> = listOf(20f, 45f, 35f, 65f, 50f, 80f, 92f),
+    xLabels: List<String> = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"),
+    subtitle: String = "Daily completion consistency",
     modifier: Modifier = Modifier
 ) {
     Surface(
@@ -331,7 +333,7 @@ fun MomentumCard(
                         color = MaterialTheme.colorScheme.onBackground
                     )
                     Text(
-                        text = "Daily completion consistency",
+                        text = subtitle,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -368,9 +370,9 @@ fun MomentumCard(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun").forEach { day ->
+                xLabels.forEach { label ->
                     Text(
-                        text = day,
+                        text = label,
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 11.sp

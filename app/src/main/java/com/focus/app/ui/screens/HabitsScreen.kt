@@ -26,7 +26,14 @@ import com.focus.app.data.local.HabitEntity
 import com.focus.app.data.local.TaskEntity
 import com.focus.app.ui.MainViewModel
 import com.focus.app.ui.components.*
+import java.time.DayOfWeek
+import java.time.Instant
 import java.time.LocalDate
+import java.time.YearMonth
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.TextStyle
+import java.util.Locale
 
 @Composable
 fun HabitsScreen(
@@ -48,17 +55,149 @@ fun HabitsScreen(
     var habitToEdit by remember { mutableStateOf<HabitEntity?>(null) }
     var taskToEdit by remember { mutableStateOf<TaskEntity?>(null) }
 
-    // Analytics calculations
-    val totalCompletionsCount = allCompletions.size
+    // Analytics calculations driven by selected timeFilter
+    val today = remember { LocalDate.now() }
     val totalHabitsCount = habitsWithStatus.size
-    val totalTasksCount = pendingTasks.size + completedTasks.size
-    val currentMaxStreak = habitsWithStatus.maxOfOrNull { it.streak } ?: 0
+    val currentMaxStreak = maxOf(overallStreak, habitsWithStatus.maxOfOrNull { it.streak } ?: 0)
 
-    val todayDone = habitsWithStatus.count { it.isCompletedToday }
-    val momentumScore = if (totalHabitsCount > 0) {
-        ((todayDone.toFloat() / totalHabitsCount.toFloat()) * 100).toInt()
-    } else {
-        0
+    fun millisToDate(millis: Long): LocalDate? = try {
+        Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()).toLocalDate()
+    } catch (_: Exception) {
+        null
+    }
+
+    val completionsByDate = remember(allCompletions) {
+        allCompletions.groupBy { it.date }
+    }
+    val completedTasksByDate = remember(completedTasks) {
+        completedTasks.mapNotNull { t ->
+            millisToDate(t.completedAt ?: t.createdAt)?.let { d -> d to t }
+        }.groupBy({ it.first }, { it.second })
+    }
+    val focusByDate = remember(focusSessions) {
+        focusSessions.filter { it.completedSuccessfully }.mapNotNull { s ->
+            millisToDate(s.startedAt)?.let { d -> d to s }
+        }.groupBy({ it.first }, { it.second })
+    }
+
+    fun dayScore(date: LocalDate): Float {
+        val dateStr = date.format(DateTimeFormatter.ISO_LOCAL_DATE)
+        val habitsDone = completionsByDate[dateStr]?.size ?: 0
+        val tasksDone = completedTasksByDate[date]?.size ?: 0
+        val focusDone = focusByDate[date]?.size ?: 0
+
+        if (totalHabitsCount > 0) {
+            val habitPct = (habitsDone.toFloat() / totalHabitsCount.toFloat()) * 100f
+            val extraBoost = if (habitsDone == 0) (tasksDone + focusDone) * 25f else 0f
+            return (habitPct + extraBoost).coerceIn(0f, 100f)
+        }
+        return ((tasksDone + focusDone) * 35f).coerceIn(0f, 100f)
+    }
+
+    val startOfWeek = remember(today) { today.with(DayOfWeek.MONDAY) }
+    val currentWeekActiveDays = remember(today, completionsByDate, completedTasksByDate, focusByDate) {
+        (0..6).mapNotNull { idx ->
+            val d = startOfWeek.plusDays(idx.toLong())
+            val dStr = d.format(DateTimeFormatter.ISO_LOCAL_DATE)
+            val hasWork = !d.isAfter(today) && (
+                (completionsByDate[dStr]?.isNotEmpty() == true) ||
+                (completedTasksByDate[d]?.isNotEmpty() == true) ||
+                (focusByDate[d]?.isNotEmpty() == true)
+            )
+            if (hasWork) idx + 1 else null
+        }.toSet()
+    }
+
+    data class DashboardPeriodStats(
+        val score: Int,
+        val points: List<Float>,
+        val labels: List<String>,
+        val subtitle: String,
+        val habitDoneCount: Int,
+        val taskDoneCount: Int,
+        val focusMinutes: Int
+    )
+
+    val dashboardStats = remember(timeFilter, today, allCompletions, completedTasks, focusSessions, totalHabitsCount) {
+        when (timeFilter) {
+            "This Month" -> {
+                val startOfMonth = today.withDayOfMonth(1)
+                val daysInMonth = today.lengthOfMonth()
+                val elapsedDays = (1..today.dayOfMonth).map { startOfMonth.plusDays((it - 1).toLong()) }
+                val avgScore = if (elapsedDays.isNotEmpty()) elapsedDays.map { dayScore(it) }.average().toInt().coerceIn(0, 100) else 0
+
+                val weekBuckets = listOf(1..7, 8..14, 15..21, 22..28) + if (daysInMonth > 28) listOf(29..daysInMonth) else emptyList()
+                val points = weekBuckets.map { range ->
+                    val activeRangeDays = range.filter { it <= today.dayOfMonth }.map { startOfMonth.plusDays((it - 1).toLong()) }
+                    if (activeRangeDays.isEmpty()) 0f else activeRangeDays.map { dayScore(it) }.average().toFloat()
+                }
+                val labels = weekBuckets.indices.map { "Wk ${it + 1}" }
+                val habitCount = elapsedDays.sumOf { d -> completionsByDate[d.format(DateTimeFormatter.ISO_LOCAL_DATE)]?.size ?: 0 }
+                val taskCount = elapsedDays.sumOf { d -> completedTasksByDate[d]?.size ?: 0 }
+                val focusMins = elapsedDays.sumOf { d -> focusByDate[d]?.sumOf { it.durationMinutes } ?: 0 }
+
+                DashboardPeriodStats(
+                    score = avgScore,
+                    points = points,
+                    labels = labels,
+                    subtitle = "Monthly consistency • ${today.month.getDisplayName(TextStyle.FULL, Locale.getDefault())}",
+                    habitDoneCount = habitCount,
+                    taskDoneCount = taskCount,
+                    focusMinutes = focusMins
+                )
+            }
+            "All Time" -> {
+                val currentMonth = YearMonth.from(today)
+                val months = (5 downTo 0).map { currentMonth.minusMonths(it.toLong()) }
+                val points = months.map { ym ->
+                    val maxDay = if (ym == currentMonth) today.dayOfMonth else ym.lengthOfMonth()
+                    val monthDays = (1..maxDay).map { ym.atDay(it) }
+                    val activeDays = monthDays.filter { d ->
+                        val ds = d.format(DateTimeFormatter.ISO_LOCAL_DATE)
+                        (completionsByDate[ds]?.isNotEmpty() == true) ||
+                            (completedTasksByDate[d]?.isNotEmpty() == true) ||
+                            (focusByDate[d]?.isNotEmpty() == true)
+                    }
+                    if (activeDays.isEmpty()) 0f else activeDays.map { dayScore(it) }.average().toFloat()
+                }
+                val labels = months.map { it.month.getDisplayName(TextStyle.SHORT, Locale.getDefault()) }
+                val habitCount = allCompletions.size
+                val taskCount = completedTasks.size
+                val focusMins = focusSessions.filter { it.completedSuccessfully }.sumOf { it.durationMinutes }
+                val nonZero = points.filter { it > 0f }
+                val avgScore = if (nonZero.isNotEmpty()) nonZero.average().toInt().coerceIn(0, 100) else 0
+
+                DashboardPeriodStats(
+                    score = avgScore,
+                    points = points,
+                    labels = labels,
+                    subtitle = "Overall consistency • All Time",
+                    habitDoneCount = habitCount,
+                    taskDoneCount = taskCount,
+                    focusMinutes = focusMins
+                )
+            }
+            else -> {
+                // This Week (Mon - Sun)
+                val weekDates = (0..6).map { startOfWeek.plusDays(it.toLong()) }
+                val elapsedDays = weekDates.filter { !it.isAfter(today) }
+                val points = weekDates.map { d -> if (d.isAfter(today)) 0f else dayScore(d) }
+                val avgScore = if (elapsedDays.isNotEmpty()) elapsedDays.map { dayScore(it) }.average().toInt().coerceIn(0, 100) else 0
+                val habitCount = elapsedDays.sumOf { d -> completionsByDate[d.format(DateTimeFormatter.ISO_LOCAL_DATE)]?.size ?: 0 }
+                val taskCount = elapsedDays.sumOf { d -> completedTasksByDate[d]?.size ?: 0 }
+                val focusMins = elapsedDays.sumOf { d -> focusByDate[d]?.sumOf { it.durationMinutes } ?: 0 }
+
+                DashboardPeriodStats(
+                    score = avgScore,
+                    points = points,
+                    labels = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"),
+                    subtitle = "Weekly consistency • Mon–Sun",
+                    habitDoneCount = habitCount,
+                    taskDoneCount = taskCount,
+                    focusMinutes = focusMins
+                )
+            }
+        }
     }
 
     LazyColumn(
@@ -179,7 +318,15 @@ fun HabitsScreen(
                         FilterChip(
                             selected = isSelected,
                             onClick = { timeFilter = filter },
-                            label = { Text(filter, style = MaterialTheme.typography.labelSmall) },
+                            label = {
+                                Text(
+                                    text = filter,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    maxLines = 1,
+                                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                            },
                             shape = RoundedCornerShape(12.dp),
                             modifier = Modifier.weight(1f),
                             colors = FilterChipDefaults.filterChipColors(
@@ -199,14 +346,11 @@ fun HabitsScreen(
 
             // Main Momentum Card with Activity Graph
             item {
-                val realPoints = if (allCompletions.isNotEmpty()) {
-                    listOf(0f, 0f, 0f, 0f, 0f, 0f, momentumScore.toFloat())
-                } else {
-                    listOf(0f, 0f, 0f, 0f, 0f, 0f, 0f)
-                }
                 MomentumCard(
-                    momentumScore = momentumScore,
-                    activityPoints = realPoints
+                    momentumScore = dashboardStats.score,
+                    activityPoints = dashboardStats.points,
+                    xLabels = dashboardStats.labels,
+                    subtitle = dashboardStats.subtitle
                 )
             }
 
@@ -218,8 +362,8 @@ fun HabitsScreen(
                 ) {
                     StatisticsCard(
                         title = "Avg Completion",
-                        value = "$momentumScore%",
-                        subtitle = if (totalHabitsCount > 0) "$todayDone of $totalHabitsCount done today" else "No routines set",
+                        value = "${dashboardStats.score}%",
+                        subtitle = "${dashboardStats.habitDoneCount} habits • ${dashboardStats.taskDoneCount} tasks",
                         icon = {
                             Icon(
                                 imageVector = Icons.Rounded.TrendingUp,
@@ -231,10 +375,15 @@ fun HabitsScreen(
                         modifier = Modifier.weight(1f)
                     )
 
+                    val focusLabel = if (dashboardStats.focusMinutes >= 60) {
+                        "${dashboardStats.focusMinutes / 60}h ${dashboardStats.focusMinutes % 60}m focus"
+                    } else {
+                        "${dashboardStats.focusMinutes}m focus"
+                    }
                     StatisticsCard(
-                        title = "Total Active",
-                        value = "${totalHabitsCount + totalTasksCount}",
-                        subtitle = "$totalHabitsCount habits • $totalTasksCount tasks",
+                        title = "Total Completed",
+                        value = "${dashboardStats.habitDoneCount + dashboardStats.taskDoneCount}",
+                        subtitle = "$focusLabel • $timeFilter",
                         icon = {
                             Icon(
                                 imageVector = Icons.Rounded.CheckCircleOutline,
@@ -251,8 +400,9 @@ fun HabitsScreen(
             // Current Streak Section
             item {
                 CurrentStreakCard(
-                    currentStreak = currentMaxStreak,
-                    bestStreak = currentMaxStreak
+                    currentStreak = overallStreak,
+                    bestStreak = currentMaxStreak,
+                    activeDays = currentWeekActiveDays
                 )
             }
         }

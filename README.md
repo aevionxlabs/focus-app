@@ -4,7 +4,7 @@ Distraction blocker, Focus/Ultra Focus timer, Habit Tracker, and To-Do app for A
 
 ## Download
 
-- **[Download Latest APK (v1.3.0)](https://github.com/aevionxlabs/focus-app/releases/download/v1.3.0/FOCUS-release.apk)**
+- **[Download Latest APK (v1.3.1)](https://github.com/aevionxlabs/focus-app/releases/download/v1.3.1/FOCUS-release.apk)**
 - Or view all versions on the **[Releases page](https://github.com/aevionxlabs/focus-app/releases/latest)**
 
 ### How to Install
