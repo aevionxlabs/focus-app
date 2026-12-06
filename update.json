@@ -1,7 +1,7 @@
 {
-  "versionCode": 5,
-  "versionName": "1.3.1",
-  "releaseNotes": "• Dashboard now accurately updates for This Week, This Month & All Time\n• Dynamic chart timelines and live weekly streak checkmarks\n• Frosted botanical glass surfaces & smooth animations",
-  "apkUrl": "https://github.com/aevionxlabs/focus-app/releases/download/v1.3.1/FOCUS-release.apk",
+  "versionCode": 6,
+  "versionName": "1.3.2",
+  "releaseNotes": "• New minimalist green focus app icon & warm cream branding\n• Dashboard Week, Month & All Time analytics\n• Botanical frosted glass UI & smooth animations",
+  "apkUrl": "https://github.com/aevionxlabs/focus-app/releases/download/v1.3.2/FOCUS-release.apk",
   "mandatory": false
 }

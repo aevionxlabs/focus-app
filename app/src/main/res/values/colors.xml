@@ -1,5 +1,5 @@
-<resources>
+﻿<resources>
     <color name="black">#FF141714</color>
     <color name="white">#FFFFFFFF</color>
-    <color name="icon_bg">#FFF5F1E8</color>
+    <color name="icon_bg">#FFF1EDE1</color>
 </resources>
