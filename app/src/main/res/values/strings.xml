@@ -1,0 +1,6 @@
+<resources>
+    <string name="app_name">FOCUS</string>
+    <string name="accessibility_service_description">Used exclusively during active Focus sessions to detect when selected blocked apps are launched and show the Focus Restriction screen.</string>
+    <string name="device_admin_description">Protects FOCUS from being uninstalled while Ultra Focus mode is active.</string>
+</resources>
+
