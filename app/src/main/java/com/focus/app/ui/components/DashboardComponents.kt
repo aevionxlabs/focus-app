@@ -65,12 +65,19 @@ fun WeeklyDateSelector(
             Column(
                 modifier = Modifier
                     .width(44.dp)
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(containerColor)
-                    .border(
-                        width = if (isSelected) 1.5.dp else 1.dp,
-                        color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
-                        shape = RoundedCornerShape(16.dp)
+                    .then(
+                        if (isSelected) {
+                            Modifier
+                                .clip(RoundedCornerShape(16.dp))
+                                .background(containerColor)
+                                .border(1.5.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(16.dp))
+                        } else {
+                            Modifier.glassSurface(
+                                shape = RoundedCornerShape(16.dp),
+                                tintColor = MaterialTheme.colorScheme.surface,
+                                elevation = 2.dp
+                            )
+                        }
                     )
                     .clickable { onDateSelected(date) }
                     .padding(vertical = 10.dp),
@@ -216,15 +223,16 @@ fun CompactTaskCard(
     Surface(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
-            .border(
-                1.dp,
-                if (isActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
-                RoundedCornerShape(18.dp)
+            .glassSurface(
+                shape = RoundedCornerShape(18.dp),
+                tintColor = if (isActive) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
+                topAlpha = if (isActive) 0.72f else 0.74f,
+                bottomAlpha = if (isActive) 0.45f else 0.48f,
+                elevation = 4.dp
             )
             .clickable { onToggle() },
         shape = RoundedCornerShape(18.dp),
-        color = if (isActive) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f) else MaterialTheme.colorScheme.surface
+        color = Color.Transparent
     ) {
         Row(
             modifier = Modifier
@@ -302,10 +310,12 @@ fun MomentumCard(
     Surface(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(24.dp))
-            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(24.dp)),
+            .glassSurface(
+                shape = RoundedCornerShape(24.dp),
+                elevation = 6.dp
+            ),
         shape = RoundedCornerShape(24.dp),
-        color = MaterialTheme.colorScheme.surface
+        color = Color.Transparent
     ) {
         Column(modifier = Modifier.padding(20.dp)) {
             Row(
@@ -458,10 +468,12 @@ fun StatisticsCard(
     Surface(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
-            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(20.dp)),
+            .glassSurface(
+                shape = RoundedCornerShape(20.dp),
+                elevation = 4.dp
+            ),
         shape = RoundedCornerShape(20.dp),
-        color = MaterialTheme.colorScheme.surface
+        color = Color.Transparent
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -507,10 +519,12 @@ fun CurrentStreakCard(
     Surface(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(22.dp))
-            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(22.dp)),
+            .glassSurface(
+                shape = RoundedCornerShape(22.dp),
+                elevation = 5.dp
+            ),
         shape = RoundedCornerShape(22.dp),
-        color = MaterialTheme.colorScheme.surface
+        color = Color.Transparent
     ) {
         Column(modifier = Modifier.padding(18.dp)) {
             Row(

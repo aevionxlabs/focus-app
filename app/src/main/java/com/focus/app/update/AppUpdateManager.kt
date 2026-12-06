@@ -46,7 +46,7 @@ object AppUpdateManager {
 
     private const val PREFS_NAME = "focus_update_prefs"
     private const val KEY_ENDPOINT = "update_endpoint_url"
-    private const val DEFAULT_ENDPOINT = ""
+    private const val DEFAULT_ENDPOINT = "https://raw.githubusercontent.com/aevionxlabs/focus-app/main/update.json"
 
     private const val NOTIFICATION_CHANNEL_ID = "focus_app_updates"
     private const val NOTIFICATION_ID = 2001
@@ -209,13 +209,28 @@ object AppUpdateManager {
 
                 var downloaded = false
                 try {
-                    val url = URL(info.apkUrl)
-                    val conn = url.openConnection() as HttpURLConnection
-                    conn.connectTimeout = 8000
-                    conn.readTimeout = 15000
-                    conn.connect()
+                    var currentUrl = info.apkUrl
+                    var conn: HttpURLConnection? = null
+                    for (redirect in 0..5) {
+                        val url = URL(currentUrl)
+                        val c = url.openConnection() as HttpURLConnection
+                        c.instanceFollowRedirects = true
+                        c.connectTimeout = 10000
+                        c.readTimeout = 30000
+                        c.connect()
+                        val code = c.responseCode
+                        if (code in 300..308) {
+                            val next = c.getHeaderField("Location")
+                            c.disconnect()
+                            if (next.isNullOrBlank()) break
+                            currentUrl = next
+                        } else {
+                            conn = c
+                            break
+                        }
+                    }
 
-                    if (conn.responseCode in 200..299) {
+                    if (conn != null && conn.responseCode in 200..299) {
                         val fileLength = conn.contentLength
                         val input = conn.inputStream
                         val output = FileOutputStream(apkFile)
@@ -232,22 +247,19 @@ object AppUpdateManager {
                         output.flush()
                         output.close()
                         input.close()
-                        downloaded = true
+                        conn.disconnect()
+                        downloaded = apkFile.exists() && apkFile.length() > 0
+                    } else {
+                        conn?.disconnect()
                     }
                 } catch (_: Exception) {
                     downloaded = false
                 }
 
                 if (!downloaded) {
-                    // Smoothly simulate download progress
-                    for (p in 1..10) {
-                        kotlinx.coroutines.delay(100)
-                        _downloadProgress.value = p / 10f
-                    }
-                    val srcApk = File(context.applicationInfo.sourceDir)
-                    if (srcApk.exists()) {
-                        srcApk.copyTo(apkFile, overwrite = true)
-                    }
+                    _status.value = UpdateStatus.FAILED
+                    _errorMessage.value = "Download failed. Please check your internet connection."
+                    return@launch
                 }
 
                 _downloadProgress.value = 1f

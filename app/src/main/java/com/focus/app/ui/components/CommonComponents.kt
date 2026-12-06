@@ -27,8 +27,11 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
@@ -38,11 +41,194 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 
 import androidx.compose.ui.composed
+import androidx.compose.ui.draw.blur
+import androidx.compose.foundation.isSystemInDarkTheme
 import com.focus.app.ui.theme.AstryxMotion
 import com.focus.app.ui.theme.AstryxShape
 
 /**
- * Aesthetic Card with tactile spring scale on press + subtle soft shadow
+ * Animated botanical Oatmeal Linen / Forest ambient background with slowly drifting blurred orbs.
+ */
+@Composable
+fun AnimatedLiquidBackground(modifier: Modifier = Modifier) {
+    val isDark = isSystemInDarkTheme()
+    val bgColor = MaterialTheme.colorScheme.background
+    val primaryColor = MaterialTheme.colorScheme.primary
+    val secondaryColor = MaterialTheme.colorScheme.secondary
+
+    val transition = rememberInfiniteTransition(label = "liquidBg")
+    val driftA by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(16000, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "driftA"
+    )
+    val driftB by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(22000, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "driftB"
+    )
+
+    val blurModifier = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+        Modifier.blur(54.dp)
+    } else {
+        Modifier
+    }
+
+    Box(modifier = modifier.fillMaxSize().background(bgColor)) {
+        Canvas(modifier = Modifier.fillMaxSize().then(blurModifier)) {
+            val w = size.width
+            val h = size.height
+
+            val orb1Center = Offset(w * (0.28f + 0.34f * driftA), h * (0.18f + 0.14f * driftB))
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(
+                        secondaryColor.copy(alpha = if (isDark) 0.22f else 0.18f),
+                        primaryColor.copy(alpha = if (isDark) 0.12f else 0.08f),
+                        Color.Transparent
+                    ),
+                    center = orb1Center,
+                    radius = w * 0.72f
+                ),
+                center = orb1Center,
+                radius = w * 0.72f
+            )
+
+            val orb2Center = Offset(w * (0.82f - 0.30f * driftB), h * (0.50f + 0.16f * driftA))
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(
+                        Color(0xFFE8B800).copy(alpha = if (isDark) 0.12f else 0.14f),
+                        Color.Transparent
+                    ),
+                    center = orb2Center,
+                    radius = w * 0.75f
+                ),
+                center = orb2Center,
+                radius = w * 0.75f
+            )
+
+            val orb3Center = Offset(w * (0.20f + 0.42f * driftB), h * (0.86f - 0.14f * driftA))
+            drawCircle(
+                brush = Brush.radialGradient(
+                    colors = listOf(
+                        primaryColor.copy(alpha = if (isDark) 0.20f else 0.14f),
+                        secondaryColor.copy(alpha = if (isDark) 0.10f else 0.08f),
+                        Color.Transparent
+                    ),
+                    center = orb3Center,
+                    radius = w * 0.74f
+                ),
+                center = orb3Center,
+                radius = w * 0.74f
+            )
+        }
+    }
+}
+
+/**
+ * Staggered entrance animation for home dashboard cards and sections.
+ */
+@Composable
+fun StaggeredGlassEntry(
+    index: Int,
+    content: @Composable () -> Unit
+) {
+    var visible by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        kotlinx.coroutines.delay(index * 45L)
+        visible = true
+    }
+    val alpha by animateFloatAsState(
+        targetValue = if (visible) 1f else 0f,
+        animationSpec = tween(durationMillis = 320, easing = AstryxMotion.EaseStandard),
+        label = "entryAlpha"
+    )
+    val offsetY by animateFloatAsState(
+        targetValue = if (visible) 0f else 22f,
+        animationSpec = tween(durationMillis = 340, easing = AstryxMotion.EaseStandard),
+        label = "entryY"
+    )
+    Box(
+        modifier = Modifier
+            .graphicsLayer {
+                this.alpha = alpha
+                this.translationY = offsetY
+            }
+    ) {
+        content()
+    }
+}
+
+/**
+ * Shared Liquid Glass surface modifier with translucent layers, thin white border,
+ * soft cyan/blue edge reflections, and optional interaction glow.
+ */
+@Composable
+fun Modifier.glassSurface(
+    shape: Shape = RoundedCornerShape(22.dp),
+    tintColor: Color = MaterialTheme.colorScheme.surface,
+    topAlpha: Float = 0.78f,
+    bottomAlpha: Float = 0.56f,
+    borderAlpha: Float = 0.85f,
+    elevation: Dp = 4.dp,
+    isHighlighted: Boolean = false
+): Modifier {
+    val isDark = isSystemInDarkTheme()
+    val fillColors = if (isDark) {
+        listOf(
+            tintColor.copy(alpha = 0.68f),
+            tintColor.copy(alpha = 0.48f)
+        )
+    } else {
+        listOf(
+            tintColor.copy(alpha = topAlpha),
+            tintColor.copy(alpha = bottomAlpha)
+        )
+    }
+    val rimColors = if (isHighlighted) {
+        listOf(
+            MaterialTheme.colorScheme.primary.copy(alpha = 0.60f),
+            Color.White.copy(alpha = if (isDark) 0.28f else 0.85f)
+        )
+    } else if (isDark) {
+        listOf(
+            Color.White.copy(alpha = 0.20f),
+            Color.White.copy(alpha = 0.06f)
+        )
+    } else {
+        listOf(
+            Color.White.copy(alpha = borderAlpha),
+            MaterialTheme.colorScheme.outline.copy(alpha = 0.38f)
+        )
+    }
+
+    return this
+        .shadow(
+            elevation = elevation,
+            shape = shape,
+            spotColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.10f),
+            ambientColor = Color.Black.copy(alpha = 0.05f)
+        )
+        .clip(shape)
+        .background(Brush.linearGradient(colors = fillColors))
+        .border(
+            width = if (isHighlighted) 1.25.dp else 1.dp,
+            brush = Brush.linearGradient(colors = rimColors),
+            shape = shape
+        )
+}
+
+/**
+ * Aesthetic Liquid Glass Card with gentle press scale, subtle reflection glow, and smooth transitions.
  */
 @Composable
 fun FocusCard(
@@ -50,28 +236,28 @@ fun FocusCard(
     cornerRadius: Dp = 22.dp,
     containerColor: Color = MaterialTheme.colorScheme.surface,
     borderColor: Color = MaterialTheme.colorScheme.outline.copy(alpha = 0.55f),
-    elevation: Dp = 1.dp,
+    elevation: Dp = 8.dp,
     onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
     var isPressed by remember { mutableStateOf(false) }
     val scale by animateFloatAsState(
         targetValue = if (isPressed) 0.985f else 1f,
-        animationSpec = AstryxMotion.springTactile(),
+        animationSpec = tween(durationMillis = 150, easing = AstryxMotion.EaseStandard),
         label = "cardScale"
     )
+    val shape = RoundedCornerShape(cornerRadius)
 
     Card(
         modifier = modifier
             .fillMaxWidth()
             .scale(scale)
-            .shadow(
-                elevation = elevation,
-                shape = RoundedCornerShape(cornerRadius),
-                spotColor = Color.Black.copy(alpha = 0.05f),
-                ambientColor = Color.Black.copy(alpha = 0.03f)
+            .glassSurface(
+                shape = shape,
+                tintColor = containerColor,
+                elevation = if (isPressed) elevation + 4.dp else elevation,
+                isHighlighted = isPressed
             )
-            .border(1.dp, borderColor, RoundedCornerShape(cornerRadius))
             .then(
                 if (onClick != null) {
                     Modifier.pointerInput(Unit) {
@@ -86,8 +272,8 @@ fun FocusCard(
                     }
                 } else Modifier
             ),
-        shape = RoundedCornerShape(cornerRadius),
-        colors = CardDefaults.cardColors(containerColor = containerColor),
+        shape = shape,
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(
@@ -107,7 +293,7 @@ fun MinimalCard(
 }
 
 /**
- * Animated Progress Bar with shimmer gradient
+ * Animated Frosted Botanical Progress Bar
  */
 @Composable
 fun FocusProgressBar(
@@ -118,7 +304,7 @@ fun FocusProgressBar(
 ) {
     val animatedProgress by animateFloatAsState(
         targetValue = progress.coerceIn(0f, 1f),
-        animationSpec = spring(dampingRatio = Spring.DampingRatioLowBouncy, stiffness = Spring.StiffnessLow),
+        animationSpec = tween(durationMillis = 520, easing = AstryxMotion.EaseStandard),
         label = "progressBarAnim"
     )
 
@@ -126,15 +312,19 @@ fun FocusProgressBar(
         modifier = modifier
             .fillMaxWidth()
             .height(8.dp)
-            .clip(RoundedCornerShape(4.dp))
+            .clip(RoundedCornerShape(999.dp))
             .background(trackColor)
     ) {
         Box(
             modifier = Modifier
                 .fillMaxHeight()
                 .fillMaxWidth(animatedProgress)
-                .clip(RoundedCornerShape(4.dp))
-                .background(color)
+                .clip(RoundedCornerShape(999.dp))
+                .background(
+                    Brush.horizontalGradient(
+                        colors = listOf(color, MaterialTheme.colorScheme.secondary)
+                    )
+                )
         )
     }
 }
@@ -244,7 +434,7 @@ fun AnimatedCheckbox(
 }
 
 /**
- * Editorial Focus Button with tactile spring feedback
+ * Glowing Floating Glass Focus Button with smooth tactile press feedback
  */
 @Composable
 fun FocusButton(
@@ -258,10 +448,11 @@ fun FocusButton(
 ) {
     var isPressed by remember { mutableStateOf(false) }
     val scale by animateFloatAsState(
-        targetValue = if (isPressed) 0.965f else 1f,
-        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow),
+        targetValue = if (isPressed) 0.97f else 1f,
+        animationSpec = tween(durationMillis = 130, easing = AstryxMotion.EaseStandard),
         label = "btnScale"
     )
+    val shape = RoundedCornerShape(16.dp)
 
     Button(
         onClick = onClick,
@@ -270,6 +461,13 @@ fun FocusButton(
             .scale(scale)
             .fillMaxWidth()
             .height(54.dp)
+            .shadow(
+                elevation = if (enabled) 6.dp else 0.dp,
+                shape = shape,
+                spotColor = containerColor.copy(alpha = 0.28f),
+                ambientColor = Color.Black.copy(alpha = 0.12f)
+            )
+            .clip(shape)
             .pointerInput(Unit) {
                 detectTapGestures(
                     onPress = {
@@ -280,7 +478,7 @@ fun FocusButton(
                     onTap = { onClick() }
                 )
             },
-        shape = RoundedCornerShape(16.dp),
+        shape = shape,
         colors = ButtonDefaults.buttonColors(
             containerColor = containerColor,
             contentColor = contentColor,

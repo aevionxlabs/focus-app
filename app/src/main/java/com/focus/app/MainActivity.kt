@@ -18,13 +18,16 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.focus.app.ui.MainViewModel
+import com.focus.app.ui.components.AnimatedLiquidBackground
 import com.focus.app.ui.components.FocusBottomNavigation
 import com.focus.app.ui.components.bounceClick
+import com.focus.app.ui.components.glassSurface
 import com.focus.app.ui.screens.FocusScreen
 import com.focus.app.ui.screens.GoalsScreen
 import com.focus.app.ui.screens.HabitsScreen
@@ -101,6 +104,9 @@ class MainActivity : ComponentActivity() {
                     color = MaterialTheme.colorScheme.background
                 ) {
                     Box(modifier = Modifier.fillMaxSize()) {
+                        // Animated Liquid Glass ambient navy + electric blue/cyan ribbons & blurred orbs
+                        AnimatedLiquidBackground()
+
                         // Astryx-calibrated screen transition with smooth decelerated easing
                         AnimatedContent(
                             targetState = currentTab,
@@ -264,9 +270,13 @@ private fun QuickActionRow(
 ) {
     Surface(
         shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+        color = Color.Transparent,
         modifier = Modifier
             .fillMaxWidth()
+            .glassSurface(
+                shape = RoundedCornerShape(16.dp),
+                elevation = 4.dp
+            )
             .bounceClick { onClick() }
     ) {
         Row(

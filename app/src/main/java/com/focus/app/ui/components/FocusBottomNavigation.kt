@@ -1,9 +1,12 @@
 package com.focus.app.ui.components
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -23,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
@@ -46,19 +50,16 @@ fun FocusBottomNavigation(
         contentAlignment = Alignment.Center
     ) {
         Surface(
-            modifier = Modifier
-                .shadow(
-                    elevation = 14.dp,
-                    shape = RoundedCornerShape(32.dp),
-                    spotColor = Color.Black.copy(alpha = 0.08f),
-                    ambientColor = Color.Black.copy(alpha = 0.04f)
-                ),
-            shape = RoundedCornerShape(32.dp),
-            color = MaterialTheme.colorScheme.surface,
-            border = androidx.compose.foundation.BorderStroke(
-                1.dp,
-                MaterialTheme.colorScheme.outline.copy(alpha = 0.55f)
-            )
+            modifier = Modifier.glassSurface(
+                shape = RoundedCornerShape(36.dp),
+                tintColor = MaterialTheme.colorScheme.surface,
+                topAlpha = 0.86f,
+                bottomAlpha = 0.68f,
+                borderAlpha = 0.90f,
+                elevation = 14.dp
+            ),
+            shape = RoundedCornerShape(36.dp),
+            color = Color.Transparent
         ) {
             Row(
                 modifier = Modifier
@@ -80,11 +81,21 @@ fun FocusBottomNavigation(
                     onClick = { onTabSelected(BottomTab.HABITS) }
                 )
 
-                // Center Elevated Forest Green Action Button (+)
+                // Center Elevated Glowing Liquid Glass Action Button (+) with gentle pulse
                 var centerPressed by remember { mutableStateOf(false) }
+                val pulseTransition = rememberInfiniteTransition(label = "fabPulse")
+                val idlePulse by pulseTransition.animateFloat(
+                    initialValue = 1f,
+                    targetValue = 1.055f,
+                    animationSpec = infiniteRepeatable(
+                        animation = tween(2400, easing = FastOutSlowInEasing),
+                        repeatMode = RepeatMode.Reverse
+                    ),
+                    label = "idlePulse"
+                )
                 val centerScale by animateFloatAsState(
-                    targetValue = if (centerPressed) 0.88f else 1f,
-                    animationSpec = AstryxMotion.springTactile(),
+                    targetValue = if (centerPressed) 0.90f else idlePulse,
+                    animationSpec = tween(durationMillis = 140, easing = AstryxMotion.EaseStandard),
                     label = "centerScale"
                 )
 
@@ -92,9 +103,10 @@ fun FocusBottomNavigation(
                     modifier = Modifier
                         .scale(centerScale)
                         .size(48.dp)
-                        .shadow(6.dp, CircleShape, spotColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.3f))
+                        .shadow(8.dp, CircleShape, spotColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.35f))
                         .clip(CircleShape)
                         .background(MaterialTheme.colorScheme.primary)
+                        .border(1.dp, Color.White.copy(alpha = 0.35f), CircleShape)
                         .pointerInput(Unit) {
                             detectTapGestures(
                                 onPress = {
@@ -140,15 +152,27 @@ private fun NavTabItem(
 ) {
     var isPressed by remember { mutableStateOf(false) }
     val scale by animateFloatAsState(
-        targetValue = if (isPressed) 0.92f else if (isSelected) 1.02f else 1f,
-        animationSpec = AstryxMotion.springTactile(),
+        targetValue = if (isPressed) 0.93f else if (isSelected) 1.04f else 1f,
+        animationSpec = tween(durationMillis = 160, easing = AstryxMotion.EaseStandard),
         label = "tabScale"
+    )
+
+    val iconScale by animateFloatAsState(
+        targetValue = if (isSelected) 1.12f else 1f,
+        animationSpec = tween(durationMillis = 220, easing = AstryxMotion.EaseStandard),
+        label = "tabIconScale"
     )
 
     val backgroundColor by animateColorAsState(
         targetValue = if (isSelected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
         animationSpec = tween(durationMillis = AstryxMotion.DurationFast, easing = AstryxMotion.EaseStandard),
         label = "tabBg"
+    )
+
+    val borderColor by animateColorAsState(
+        targetValue = if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.25f) else Color.Transparent,
+        animationSpec = tween(durationMillis = AstryxMotion.DurationFast),
+        label = "tabBorder"
     )
 
     val contentColor by animateColorAsState(
@@ -162,6 +186,7 @@ private fun NavTabItem(
             .scale(scale)
             .clip(AstryxShape.RadiusPill)
             .background(backgroundColor)
+            .border(0.8.dp, borderColor, AstryxShape.RadiusPill)
             .pointerInput(tab) {
                 detectTapGestures(
                     onPress = {
@@ -183,7 +208,9 @@ private fun NavTabItem(
                 imageVector = tab.icon,
                 contentDescription = tab.title,
                 tint = contentColor,
-                modifier = Modifier.size(20.dp)
+                modifier = Modifier
+                    .size(20.dp)
+                    .scale(iconScale)
             )
             androidx.compose.animation.AnimatedVisibility(
                 visible = isSelected,

@@ -28,8 +28,10 @@ import androidx.compose.ui.unit.sp
 import com.focus.app.MainActivity
 import com.focus.app.focus.FocusStateManager
 import com.focus.app.focus.FocusTimerService
+import com.focus.app.ui.components.AnimatedLiquidBackground
 import com.focus.app.ui.components.FocusButton
 import com.focus.app.ui.components.FocusCard
+import com.focus.app.ui.components.glassSurface
 import com.focus.app.ui.theme.FocusTheme
 
 class BlockOverlayActivity : ComponentActivity() {
@@ -90,14 +92,17 @@ class BlockOverlayActivity : ComponentActivity() {
                         Surface(
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .glassSurface(
+                                    shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+                                    tintColor = MaterialTheme.colorScheme.surface,
+                                    elevation = 16.dp
+                                )
                                 .clickable(
                                     interactionSource = remember { MutableInteractionSource() },
                                     indication = null
                                 ) { /* Prevent tap propagation */ },
                             shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-                            color = MaterialTheme.colorScheme.surface,
-                            tonalElevation = 6.dp,
-                            shadowElevation = 16.dp
+                            color = Color.Transparent
                         ) {
                             Column(
                                 modifier = Modifier
@@ -218,11 +223,9 @@ class BlockOverlayActivity : ComponentActivity() {
                         }
                     }
                 } else {
-                    // Full-screen Block Overlay for completely blocked applications
-                    Surface(
-                        modifier = Modifier.fillMaxSize(),
-                        color = MaterialTheme.colorScheme.background
-                    ) {
+                    // Full-screen Liquid Glass Block Overlay for completely blocked applications
+                    Box(modifier = Modifier.fillMaxSize()) {
+                        AnimatedLiquidBackground()
                         Column(
                             modifier = Modifier
                                 .fillMaxSize()

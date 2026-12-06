@@ -43,6 +43,7 @@ import com.focus.app.ui.MainViewModel
 import com.focus.app.ui.components.FocusButton
 import com.focus.app.ui.components.FocusCard
 import com.focus.app.ui.components.ProgressRing
+import com.focus.app.ui.components.glassSurface
 import com.focus.app.ui.theme.ForestGreen
 import com.focus.app.ui.theme.SageGreen
 import com.focus.app.ui.theme.WarmBeige
@@ -188,11 +189,19 @@ fun FocusScreen(
                 modifier = Modifier
                     .size(270.dp)
                     .clip(CircleShape)
+                    .background(
+                        androidx.compose.ui.graphics.Brush.radialGradient(
+                            colors = listOf(
+                                MaterialTheme.colorScheme.primary.copy(alpha = if (focusState.isActive) 0.14f else 0.06f),
+                                Color.Transparent
+                            )
+                        )
+                    )
                     .then(
                         if (!focusState.isActive) {
                             Modifier.clickable(
                                 interactionSource = remember { MutableInteractionSource() },
-                                indication = ripple(bounded = true, color = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)),
+                                indication = ripple(bounded = true, color = MaterialTheme.colorScheme.primary.copy(alpha = 0.22f)),
                                 onClick = { requestStartFocus() }
                             )
                         } else Modifier
@@ -205,7 +214,8 @@ fun FocusScreen(
                     modifier = Modifier.fillMaxSize(),
                     strokeWidth = 12.dp,
                     progressColor = MaterialTheme.colorScheme.primary,
-                    trackColor = MaterialTheme.colorScheme.surfaceVariant
+                    trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                    pulseAnimation = focusState.isActive
                 ) {
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
@@ -281,12 +291,14 @@ fun FocusScreen(
                     Surface(
                         onClick = { selectedMode = FocusStateManager.FocusMode.STANDARD },
                         shape = RoundedCornerShape(16.dp),
-                        color = if (isStandard) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
-                        border = androidx.compose.foundation.BorderStroke(
-                            1.dp,
-                            if (isStandard) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline.copy(alpha = 0.4f)
-                        ),
-                        modifier = Modifier.weight(1f)
+                        color = Color.Transparent,
+                        modifier = Modifier
+                            .weight(1f)
+                            .glassSurface(
+                                shape = RoundedCornerShape(16.dp),
+                                tintColor = if (isStandard) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
+                                elevation = if (isStandard) 6.dp else 3.dp
+                            )
                     ) {
                         Box(
                             modifier = Modifier
@@ -308,12 +320,14 @@ fun FocusScreen(
                     Surface(
                         onClick = { selectedMode = FocusStateManager.FocusMode.ULTRA },
                         shape = RoundedCornerShape(16.dp),
-                        color = if (isUltra) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
-                        border = androidx.compose.foundation.BorderStroke(
-                            1.dp,
-                            if (isUltra) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline.copy(alpha = 0.4f)
-                        ),
-                        modifier = Modifier.weight(1f)
+                        color = Color.Transparent,
+                        modifier = Modifier
+                            .weight(1f)
+                            .glassSurface(
+                                shape = RoundedCornerShape(16.dp),
+                                tintColor = if (isUltra) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
+                                elevation = if (isUltra) 6.dp else 3.dp
+                            )
                     ) {
                         Box(
                             modifier = Modifier

@@ -82,9 +82,7 @@ fun GoalsScreen(
                 Box(
                     modifier = Modifier
                         .size(38.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.surface)
-                        .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.5f), CircleShape)
+                        .glassSurface(shape = CircleShape, elevation = 4.dp)
                         .clickable { onNavigateToProfile() },
                     contentAlignment = Alignment.Center
                 ) {
@@ -112,8 +110,11 @@ fun GoalsScreen(
                         },
                         modifier = Modifier
                             .size(38.dp)
-                            .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.primaryContainer)
+                            .glassSurface(
+                                shape = CircleShape,
+                                tintColor = MaterialTheme.colorScheme.primaryContainer,
+                                elevation = 4.dp
+                            )
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Add,
@@ -128,24 +129,31 @@ fun GoalsScreen(
             }
         }
 
-        // 2. View Mode Selector: Stats | Calendar | Goals
+        // 2. View Mode Selector: Stats | Calendar | Goals (Botanical Glass Switcher)
         item {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(MaterialTheme.colorScheme.surface)
-                    .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.5f), RoundedCornerShape(16.dp))
+                    .glassSurface(shape = RoundedCornerShape(16.dp), elevation = 4.dp)
                     .padding(4.dp),
                 horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 StatsTab.values().forEach { tab ->
                     val isSelected = activeTab == tab
+                    val bg by animateColorAsState(
+                        targetValue = if (isSelected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
+                        label = "statsTabBg"
+                    )
+                    val rim by animateColorAsState(
+                        targetValue = if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.25f) else Color.Transparent,
+                        label = "statsTabRim"
+                    )
                     Box(
                         modifier = Modifier
                             .weight(1f)
                             .clip(RoundedCornerShape(12.dp))
-                            .background(if (isSelected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
+                            .background(bg)
+                            .border(0.8.dp, rim, RoundedCornerShape(12.dp))
                             .clickable { activeTab = tab }
                             .padding(vertical = 8.dp),
                         contentAlignment = Alignment.Center
@@ -167,11 +175,11 @@ fun GoalsScreen(
                 // Task Activity Heatmap Card (Reference Image 1 - Left Phone)
                 item {
                     Surface(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .glassSurface(shape = RoundedCornerShape(22.dp), elevation = 4.dp),
                         shape = RoundedCornerShape(22.dp),
-                        color = MaterialTheme.colorScheme.surface,
-                        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.55f)),
-                        shadowElevation = 2.dp
+                        color = Color.Transparent
                     ) {
                         Column(modifier = Modifier.padding(18.dp)) {
                             Text(
@@ -362,11 +370,11 @@ fun GoalsScreen(
                 // Mood Trend / Focus Breakdown Card (Reference Image 1 - Left Phone)
                 item {
                     Surface(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .glassSurface(shape = RoundedCornerShape(22.dp), elevation = 4.dp),
                         shape = RoundedCornerShape(22.dp),
-                        color = MaterialTheme.colorScheme.surface,
-                        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.55f)),
-                        shadowElevation = 2.dp
+                        color = Color.Transparent
                     ) {
                         Column(modifier = Modifier.padding(18.dp)) {
                             Text(
@@ -479,35 +487,28 @@ fun GoalsScreen(
                     }
                 }
 
-                // 3. User History Card: Saved Habits & Completed Tasks
-                item {
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(22.dp),
-                        color = MaterialTheme.colorScheme.surface,
-                        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.55f)),
-                        shadowElevation = 2.dp
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(18.dp),
-                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                // 3. Completed Tasks History Card (only rendered when completed tasks exist)
+                if (completedTasks.isNotEmpty()) {
+                    item {
+                        Surface(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .glassSurface(shape = RoundedCornerShape(22.dp), elevation = 6.dp),
+                            shape = RoundedCornerShape(22.dp),
+                            color = Color.Transparent
                         ) {
-                            Text(
-                                text = "Saved History & Completed Tasks",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-
-                            val recentTasks = completedTasks.take(8)
-                            if (recentTasks.isEmpty() && allCompletions.isEmpty()) {
+                            Column(
+                                modifier = Modifier.padding(18.dp),
+                                verticalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
                                 Text(
-                                    text = "No completed history yet. Completed tasks and habits will be archived here.",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    text = "Completed Tasks",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurface
                                 )
-                            } else {
-                                recentTasks.forEach { task ->
+
+                                completedTasks.take(8).forEach { task ->
                                     val dateFormatted = task.completedAt?.let {
                                         try {
                                             Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).toLocalDate().format(DateTimeFormatter.ofPattern("MMM d"))
@@ -561,11 +562,11 @@ fun GoalsScreen(
                 // Calendar Grid Card (Reference Image 1 - Right Phone)
                 item {
                     Surface(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .glassSurface(shape = RoundedCornerShape(22.dp), elevation = 4.dp),
                         shape = RoundedCornerShape(22.dp),
-                        color = MaterialTheme.colorScheme.surface,
-                        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.55f)),
-                        shadowElevation = 2.dp
+                        color = Color.Transparent
                     ) {
                         Column(modifier = Modifier.padding(18.dp)) {
                             // Month Header with < June 2025 > controls
@@ -645,51 +646,45 @@ fun GoalsScreen(
                                             val dayNumber = slotIndex - dayOfWeekOffset + 1
                                             if (dayNumber in 1..daysInMonth) {
                                                 val date = selectedCalendarMonth.atDay(dayNumber)
-                                                val isPast = date.isBefore(today)
+                                                val isToday = date == today
                                                 val isSelected = date == selectedCalendarDate
                                                 val dateStr = date.format(DateTimeFormatter.ISO_LOCAL_DATE)
-                                                // Do not show previous day history in calendar
-                                                val hasActivity = !isPast && (
+                                                val hasActivity =
                                                     allCompletions.any { it.date == dateStr } ||
-                                                    completedTasks.any {
-                                                        val m = it.completedAt ?: it.createdAt
-                                                        try {
-                                                            Instant.ofEpochMilli(m).atZone(ZoneId.systemDefault()).toLocalDate().format(DateTimeFormatter.ISO_LOCAL_DATE) == dateStr
-                                                        } catch (_: Exception) { false }
-                                                    } ||
-                                                    focusSessions.any {
-                                                        try {
-                                                            Instant.ofEpochMilli(it.startedAt).atZone(ZoneId.systemDefault()).toLocalDate().format(DateTimeFormatter.ISO_LOCAL_DATE) == dateStr
-                                                        } catch (_: Exception) { false }
-                                                    }
-                                                )
+                                                    completedTasks.any { millisToLocalDate(it.completedAt ?: it.createdAt) == date } ||
+                                                    pendingTasks.any { millisToLocalDate(it.createdAt) == date || it.dueDate == dateStr } ||
+                                                    focusSessions.any { millisToLocalDate(it.startedAt) == date }
 
                                                 Column(
                                                     modifier = Modifier
                                                         .size(36.dp)
                                                         .clip(CircleShape)
-                                                        .background(if (isSelected && !isPast) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
-                                                        .clickable(enabled = !isPast) { selectedCalendarDate = date },
+                                                        .background(
+                                                            when {
+                                                                isSelected -> MaterialTheme.colorScheme.primaryContainer
+                                                                isToday -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
+                                                                else -> Color.Transparent
+                                                            }
+                                                        )
+                                                        .clickable { selectedCalendarDate = date },
                                                     horizontalAlignment = Alignment.CenterHorizontally,
                                                     verticalArrangement = Arrangement.Center
                                                 ) {
                                                     Text(
                                                         text = dayNumber.toString(),
                                                         style = MaterialTheme.typography.bodySmall,
-                                                        fontWeight = if (isSelected && !isPast) FontWeight.Bold else FontWeight.Medium,
+                                                        fontWeight = if (isSelected || isToday) FontWeight.Bold else FontWeight.Medium,
                                                         color = when {
-                                                            isSelected && !isPast -> MaterialTheme.colorScheme.primary
-                                                            isPast -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f)
+                                                            isSelected || isToday -> MaterialTheme.colorScheme.primary
                                                             else -> MaterialTheme.colorScheme.onSurface
                                                         }
                                                     )
-                                                    // Green activity dot: never show for past days
                                                     if (hasActivity) {
                                                         Box(
                                                             modifier = Modifier
                                                                 .size(4.dp)
                                                                 .clip(CircleShape)
-                                                                .background(Color(0xFF386A41))
+                                                                .background(MaterialTheme.colorScheme.primary)
                                                         )
                                                     } else {
                                                         Spacer(modifier = Modifier.size(4.dp))
@@ -706,127 +701,92 @@ fun GoalsScreen(
                     }
                 }
 
-                // Daily Tasks Checklist Card: only shown for today and future days
-                if (!selectedCalendarDate.isBefore(today)) {
-                    item {
-                        Surface(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(22.dp),
-                            color = MaterialTheme.colorScheme.surface,
-                            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.55f)),
-                            shadowElevation = 2.dp
-                        ) {
-                            Column(
-                                modifier = Modifier.padding(16.dp),
-                                verticalArrangement = Arrangement.spacedBy(6.dp)
-                            ) {
-                                Text(
-                                    text = "Tasks for ${selectedCalendarDate.format(DateTimeFormatter.ofPattern("MMMM d"))}",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-
-                                Spacer(modifier = Modifier.height(4.dp))
-
-                                val activeDayTasks = pendingTasks
-                                if (activeDayTasks.isEmpty()) {
-                                    Text(
-                                        text = "No pending tasks",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.padding(vertical = 12.dp, horizontal = 4.dp)
-                                    )
-                                } else {
-                                    activeDayTasks.take(5).forEach { task ->
-                                        CalendarTaskItem(
-                                            title = task.title,
-                                            isDone = task.isCompleted,
-                                            onToggle = { viewModel.toggleTask(task) }
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-
-                // 3. User History Card: Saved Habits & Completed Tasks
+                // Selected Day Tasks & Work History (shown for past, today, and future dates)
                 item {
+                    val selectedDateStr = selectedCalendarDate.format(DateTimeFormatter.ISO_LOCAL_DATE)
+                    val isPastDay = selectedCalendarDate.isBefore(today)
+                    val dayCompletedTasks = completedTasks.filter {
+                        millisToLocalDate(it.completedAt ?: it.createdAt) == selectedCalendarDate
+                    }
+                    val dayPendingTasks = if (isPastDay) {
+                        pendingTasks.filter {
+                            millisToLocalDate(it.createdAt) == selectedCalendarDate || it.dueDate == selectedDateStr
+                        }
+                    } else {
+                        pendingTasks
+                    }
+                    val habitsById = habitsWithStatus.associateBy { it.habit.id }
+                    val dayHabitCompletions = allCompletions.filter { it.date == selectedDateStr }
+                    val dayFocusSessions = focusSessions.filter {
+                        millisToLocalDate(it.startedAt) == selectedCalendarDate
+                    }
+
                     Surface(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .glassSurface(shape = RoundedCornerShape(22.dp), elevation = 4.dp),
                         shape = RoundedCornerShape(22.dp),
-                        color = MaterialTheme.colorScheme.surface,
-                        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.55f)),
-                        shadowElevation = 2.dp
+                        color = Color.Transparent
                     ) {
                         Column(
-                            modifier = Modifier.padding(18.dp),
-                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                            modifier = Modifier.padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Text(
-                                text = "Saved History & Completed Tasks",
-                                style = MaterialTheme.typography.titleMedium,
+                                text = "Activity for ${selectedCalendarDate.format(DateTimeFormatter.ofPattern("MMMM d, yyyy"))}",
+                                style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurface
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
 
-                            val recentTasks = completedTasks.take(8)
-                            if (recentTasks.isEmpty() && allCompletions.isEmpty()) {
+                            val hasAnyWork = dayPendingTasks.isNotEmpty() ||
+                                dayCompletedTasks.isNotEmpty() ||
+                                dayHabitCompletions.isNotEmpty() ||
+                                dayFocusSessions.isNotEmpty()
+
+                            if (!hasAnyWork) {
                                 Text(
-                                    text = "No completed history yet. Completed tasks and habits will be archived here.",
+                                    text = "No tasks or work recorded for this day.",
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(vertical = 8.dp, horizontal = 4.dp)
                                 )
                             } else {
-                                recentTasks.forEach { task ->
-                                    val dateFormatted = task.completedAt?.let {
-                                        try {
-                                            Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).toLocalDate().format(DateTimeFormatter.ofPattern("MMM d"))
-                                        } catch (_: Exception) { null }
-                                    } ?: "Done"
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Row(
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            modifier = Modifier.weight(1f)
-                                        ) {
-                                            Box(
-                                                modifier = Modifier
-                                                    .size(20.dp)
-                                                    .clip(CircleShape)
-                                                    .background(MaterialTheme.colorScheme.primaryContainer),
-                                                contentAlignment = Alignment.Center
-                                            ) {
-                                                Icon(
-                                                    imageVector = Icons.Rounded.Check,
-                                                    contentDescription = null,
-                                                    tint = MaterialTheme.colorScheme.primary,
-                                                    modifier = Modifier.size(13.dp)
-                                                )
-                                            }
-                                            Spacer(modifier = Modifier.width(10.dp))
-                                            Text(
-                                                text = task.title,
-                                                style = MaterialTheme.typography.bodyMedium,
-                                                textDecoration = TextDecoration.LineThrough,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                                            )
-                                        }
-                                        Text(
-                                            text = dateFormatted,
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
-                                        )
-                                    }
+                                dayPendingTasks.forEach { task ->
+                                    CalendarTaskItem(
+                                        title = task.title,
+                                        isDone = false,
+                                        onToggle = { viewModel.toggleTask(task) }
+                                    )
+                                }
+                                dayCompletedTasks.forEach { task ->
+                                    CalendarTaskItem(
+                                        title = task.title,
+                                        isDone = true,
+                                        onToggle = { viewModel.toggleTask(task) }
+                                    )
+                                }
+                                dayHabitCompletions.forEach { completion ->
+                                    val habitName = habitsById[completion.habitId]?.habit?.name ?: "Habit Completed"
+                                    CalendarWorkRow(
+                                        icon = Icons.Rounded.Spa,
+                                        title = habitName,
+                                        badge = "Habit"
+                                    )
+                                }
+                                dayFocusSessions.forEach { session ->
+                                    val statusLabel = if (session.completedSuccessfully) "${session.durationMinutes}m Done" else "${session.durationMinutes}m Ended"
+                                    CalendarWorkRow(
+                                        icon = Icons.Rounded.HourglassTop,
+                                        title = "Focus Session",
+                                        badge = statusLabel
+                                    )
                                 }
                             }
                         }
                     }
                 }
+
             }
 
             StatsTab.GOALS -> {
@@ -937,7 +897,7 @@ private fun CalendarTaskItem(
     isDone: Boolean,
     onToggle: () -> Unit
 ) {
-    var checked by remember { mutableStateOf(isDone) }
+    var checked by remember(title, isDone) { mutableStateOf(isDone) }
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -992,6 +952,67 @@ private fun CalendarTaskItem(
             tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
             modifier = Modifier.size(18.dp)
         )
+    }
+}
+
+@Composable
+private fun CalendarWorkRow(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    title: String,
+    badge: String
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 6.dp, horizontal = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.weight(1f)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(22.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.primaryContainer),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(13.dp)
+                )
+            }
+            Spacer(modifier = Modifier.width(10.dp))
+            Text(
+                text = title,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+        }
+        Surface(
+            shape = RoundedCornerShape(8.dp),
+            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)
+        ) {
+            Text(
+                text = badge,
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+            )
+        }
+    }
+}
+
+private fun millisToLocalDate(millis: Long): LocalDate? {
+    return try {
+        Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()).toLocalDate()
+    } catch (_: Exception) {
+        null
     }
 }
 

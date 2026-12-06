@@ -102,8 +102,11 @@ fun HabitsScreen(
                         },
                         modifier = Modifier
                             .size(40.dp)
-                            .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.primaryContainer)
+                            .glassSurface(
+                                shape = CircleShape,
+                                tintColor = MaterialTheme.colorScheme.primaryContainer,
+                                elevation = 4.dp
+                            )
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Add,
@@ -116,14 +119,12 @@ fun HabitsScreen(
             }
         }
 
-        // Sub-tabs: Habits, Analytics, Tasks
+        // Sub-tabs: Habits, Analytics, Tasks (Botanical Glass Switcher)
         item {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(MaterialTheme.colorScheme.surfaceVariant)
-                    .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.5f), RoundedCornerShape(16.dp))
+                    .glassSurface(shape = RoundedCornerShape(16.dp), elevation = 4.dp)
                     .padding(4.dp),
                 horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
@@ -134,9 +135,14 @@ fun HabitsScreen(
                 ).forEach { (idx, title) ->
                     val isSelected = activeSubTab == idx
                     val bg by animateColorAsState(
-                        targetValue = if (isSelected) MaterialTheme.colorScheme.surface else Color.Transparent,
+                        targetValue = if (isSelected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
                         animationSpec = tween(200),
                         label = "tabAnim"
+                    )
+                    val rim by animateColorAsState(
+                        targetValue = if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.25f) else Color.Transparent,
+                        animationSpec = tween(200),
+                        label = "tabRim"
                     )
 
                     Box(
@@ -144,6 +150,7 @@ fun HabitsScreen(
                             .weight(1f)
                             .clip(RoundedCornerShape(12.dp))
                             .background(bg)
+                            .border(0.8.dp, rim, RoundedCornerShape(12.dp))
                             .clickable { activeSubTab = idx }
                             .padding(vertical = 8.dp),
                         contentAlignment = Alignment.Center

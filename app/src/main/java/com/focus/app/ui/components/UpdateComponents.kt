@@ -39,15 +39,16 @@ fun InAppUpdateBanner(
     Surface(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
+            .glassSurface(
+                shape = RoundedCornerShape(18.dp),
+                tintColor = MaterialTheme.colorScheme.primaryContainer,
+                topAlpha = 0.82f,
+                bottomAlpha = 0.58f,
+                elevation = 6.dp
+            )
             .clickable { onOpenDialog() },
         shape = RoundedCornerShape(18.dp),
-        color = MaterialTheme.colorScheme.primaryContainer,
-        border = androidx.compose.foundation.BorderStroke(
-            1.dp,
-            MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)
-        ),
-        shadowElevation = 3.dp
+        color = Color.Transparent
     ) {
         Row(
             modifier = Modifier
