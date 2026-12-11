@@ -46,19 +46,20 @@ fun FocusBottomNavigation(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 12.dp),
+            .navigationBarsPadding()
+            .padding(horizontal = 16.dp, vertical = 14.dp),
         contentAlignment = Alignment.Center
     ) {
         Surface(
             modifier = Modifier.glassSurface(
-                shape = RoundedCornerShape(36.dp),
+                shape = AstryxShape.RadiusPill,
                 tintColor = MaterialTheme.colorScheme.surface,
-                topAlpha = 0.86f,
-                bottomAlpha = 0.68f,
-                borderAlpha = 0.90f,
-                elevation = 14.dp
+                topAlpha = 0.88f,
+                bottomAlpha = 0.80f,
+                borderAlpha = 0.80f,
+                elevation = 16.dp
             ),
-            shape = RoundedCornerShape(36.dp),
+            shape = AstryxShape.RadiusPill,
             color = Color.Transparent
         ) {
             Row(
@@ -102,11 +103,10 @@ fun FocusBottomNavigation(
                 Box(
                     modifier = Modifier
                         .scale(centerScale)
-                        .size(48.dp)
-                        .shadow(8.dp, CircleShape, spotColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.35f))
+                        .size(44.dp)
+                        .shadow(8.dp, CircleShape, spotColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.25f))
                         .clip(CircleShape)
                         .background(MaterialTheme.colorScheme.primary)
-                        .border(1.dp, Color.White.copy(alpha = 0.35f), CircleShape)
                         .pointerInput(Unit) {
                             detectTapGestures(
                                 onPress = {
@@ -164,19 +164,19 @@ private fun NavTabItem(
     )
 
     val backgroundColor by animateColorAsState(
-        targetValue = if (isSelected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
+        targetValue = if (isSelected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
         animationSpec = tween(durationMillis = AstryxMotion.DurationFast, easing = AstryxMotion.EaseStandard),
         label = "tabBg"
     )
 
     val borderColor by animateColorAsState(
-        targetValue = if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.25f) else Color.Transparent,
+        targetValue = if (isSelected) MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f) else Color.Transparent,
         animationSpec = tween(durationMillis = AstryxMotion.DurationFast),
         label = "tabBorder"
     )
 
     val contentColor by animateColorAsState(
-        targetValue = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+        targetValue = if (isSelected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
         animationSpec = tween(durationMillis = AstryxMotion.DurationFast, easing = AstryxMotion.EaseStandard),
         label = "tabColor"
     )

@@ -140,7 +140,7 @@ fun AlarmsScreen(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .glassSurface(shape = RoundedCornerShape(16.dp), elevation = 4.dp)
+                            .glassSurface(shape = RoundedCornerShape(999.dp), elevation = 4.dp)
                             .padding(4.dp),
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
@@ -151,30 +151,30 @@ fun AlarmsScreen(
                         ).forEach { (idx, title) ->
                             val isSelected = activeTab == idx
                             val bg by animateColorAsState(
-                                targetValue = if (isSelected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
-                                animationSpec = tween(200),
+                                targetValue = if (isSelected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
+                                animationSpec = tween(180),
                                 label = "alarmTabBg"
                             )
                             val rim by animateColorAsState(
-                                targetValue = if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.25f) else Color.Transparent,
-                                animationSpec = tween(200),
+                                targetValue = if (isSelected) MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f) else Color.Transparent,
+                                animationSpec = tween(180),
                                 label = "alarmTabRim"
                             )
                             Box(
                                 modifier = Modifier
                                     .weight(1f)
-                                    .clip(RoundedCornerShape(12.dp))
+                                    .clip(RoundedCornerShape(999.dp))
                                     .background(bg)
-                                    .border(0.8.dp, rim, RoundedCornerShape(12.dp))
+                                    .border(0.8.dp, rim, RoundedCornerShape(999.dp))
                                     .clickable { activeTab = idx }
-                                    .padding(vertical = 8.dp),
+                                    .padding(vertical = 9.dp),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
                                     text = title,
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                    color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                                    color = if (isSelected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                         }

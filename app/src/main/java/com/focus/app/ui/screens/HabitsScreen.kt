@@ -203,8 +203,8 @@ fun HabitsScreen(
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 18.dp),
-        contentPadding = PaddingValues(top = 20.dp, bottom = 100.dp),
+            .padding(horizontal = 16.dp),
+        contentPadding = PaddingValues(top = 24.dp, bottom = 124.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         // Top Header
@@ -258,12 +258,12 @@ fun HabitsScreen(
             }
         }
 
-        // Sub-tabs: Habits, Analytics, Tasks (Botanical Glass Switcher)
+        // Sub-tabs: Habits, Analytics, Tasks (Focus Glass Pill Switcher)
         item {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .glassSurface(shape = RoundedCornerShape(16.dp), elevation = 4.dp)
+                    .glassSurface(shape = RoundedCornerShape(999.dp), elevation = 4.dp)
                     .padding(4.dp),
                 horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
@@ -274,31 +274,31 @@ fun HabitsScreen(
                 ).forEach { (idx, title) ->
                     val isSelected = activeSubTab == idx
                     val bg by animateColorAsState(
-                        targetValue = if (isSelected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
-                        animationSpec = tween(200),
+                        targetValue = if (isSelected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
+                        animationSpec = tween(180),
                         label = "tabAnim"
                     )
                     val rim by animateColorAsState(
-                        targetValue = if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.25f) else Color.Transparent,
-                        animationSpec = tween(200),
+                        targetValue = if (isSelected) MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f) else Color.Transparent,
+                        animationSpec = tween(180),
                         label = "tabRim"
                     )
 
                     Box(
                         modifier = Modifier
                             .weight(1f)
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(RoundedCornerShape(999.dp))
                             .background(bg)
-                            .border(0.8.dp, rim, RoundedCornerShape(12.dp))
+                            .border(0.8.dp, rim, RoundedCornerShape(999.dp))
                             .clickable { activeSubTab = idx }
-                            .padding(vertical = 8.dp),
+                            .padding(vertical = 9.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
                             text = title,
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
-                            color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                            color = if (isSelected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
@@ -327,17 +327,17 @@ fun HabitsScreen(
                                     modifier = Modifier.fillMaxWidth()
                                 )
                             },
-                            shape = RoundedCornerShape(12.dp),
+                            shape = RoundedCornerShape(999.dp),
                             modifier = Modifier.weight(1f),
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                                selectedLabelColor = MaterialTheme.colorScheme.primary,
-                                containerColor = MaterialTheme.colorScheme.surface
+                                selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                                containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.7f)
                             ),
                             border = FilterChipDefaults.filterChipBorder(
                                 enabled = true,
                                 selected = isSelected,
-                                borderColor = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)
+                                borderColor = if (isSelected) MaterialTheme.colorScheme.outlineVariant else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
                             )
                         )
                     }

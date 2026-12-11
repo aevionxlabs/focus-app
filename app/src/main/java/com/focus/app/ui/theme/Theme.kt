@@ -17,95 +17,111 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 
-// --- ASTRYX DESIGN FOUNDATION TOKENS ---
-// Motion tokens based on Astryx Motion specifications (fast: 125ms, medium: 280ms, slow: 650ms)
+// --- FOCUS GLASS DESIGN FOUNDATION TOKENS ---
 object AstryxMotion {
-    const val DurationFast = 125
-    const val DurationMedium = 280
-    const val DurationSlow = 650
-    val EaseStandard = CubicBezierEasing(0.2f, 0.0f, 0.0f, 1.0f)
+    const val DurationFast = 140
+    const val DurationMedium = 220
+    const val DurationSlow = 420
+    val EaseStandard = CubicBezierEasing(0.22f, 1.0f, 0.36f, 1.0f)
     fun <T> springTactile() = spring<T>(dampingRatio = 0.72f, stiffness = 380f)
 }
 
-// Shape tokens based on Astryx Radius hierarchy
 object AstryxShape {
-    val RadiusSm = RoundedCornerShape(8.dp)
-    val RadiusMd = RoundedCornerShape(16.dp)
-    val RadiusLg = RoundedCornerShape(24.dp)
+    val RadiusSm = RoundedCornerShape(12.dp)
+    val RadiusMd = RoundedCornerShape(20.dp)
+    val RadiusLg = RoundedCornerShape(26.dp)
+    val RadiusXl = RoundedCornerShape(32.dp)
     val RadiusPill = RoundedCornerShape(999.dp)
 }
 
-// --- ASTRYX MATCHA ARCHITECTURAL PALETTE ---
-// Deep Forest Ink + Botanical Sage Accent + Oatmeal Linen Paper + Tea Gold Accents
-val InkBlack = Color(0xFF141714)             // Pitch charcoal ink
-val ForestDeep = Color(0xFF223624)           // Deep British Racing Pine
-val ForestAccent = Color(0xFF38573C)         // Crisp foliage green
-val SageVibrant = Color(0xFF5E8563)          // Vibrant organic sage
-val SageSoftPill = Color(0xFFD6E3D7)         // Pill & active container
-val SageUltraLight = Color(0xFFEEF3EE)       // Card tint
+// --- FOCUS GLASS PALETTE (focus_glass_design_system.md) ---
+val InkBlack = Color(0xFF141C13)
+val ForestDeep = Color(0xFF092414)
+val ForestAccent = Color(0xFF1F3A28)
+val SageVibrant = Color(0xFF566157)
+val SageSoftPill = Color(0xFFD9E6D9)
+val SageUltraLight = Color(0xFFDEE4DC)
 
-val CanvasBg = Color(0xFFF7F5EE)             // Crisp oatmeal linen paper
-val CardSurface = Color(0xFFFFFFFF)          // Stark white cards
-val BorderCrisp = Color(0xFFDFDACF)          // Crisp border with real presence
-val BorderSelected = Color(0xFF223624)       // Contrast active border
+val CanvasBg = Color(0xFFFAF9F6)
+val CardSurface = Color(0xFFFFFFFF)
+val BorderCrisp = Color(0xFFC2C8C0)
+val BorderSelected = Color(0xFF092414)
 
-val TextPrimary = Color(0xFF141814)          // Strong, bold typography (WCAG AAA compliant)
-val TextSecondary = Color(0xFF5A665A)        // Balanced subtext (WCAG AA compliant)
-val TextMuted = Color(0xFF909A90)            // Minimal metadata
+val TextPrimary = Color(0xFF1A1C1A)
+val TextSecondary = Color(0xFF424843)
+val TextMuted = Color(0xFF727972)
 
-val AmberHighlight = Color(0xFFE8B800)       // Astryx Tea Gold streak flame
-val TerracottaAccent = Color(0xFFC75537)     // Alert / High Priority
+val AccentSky = Color(0xFF2B5B9E)
+val AccentSkySoft = Color(0xFFE2ECFB)
+val AccentAmber = Color(0xFF9A5B13)
+val AccentAmberSoft = Color(0xFFFEF2E2)
+val AccentRose = Color(0xFF9E2A2B)
+val AccentRoseSoft = Color(0xFFFDE8E8)
+val AccentEmerald = Color(0xFF1B5E32)
+val AccentEmeraldSoft = Color(0xFFE3F1E8)
+val AccentCoral = Color(0xFFD96245)
+val AccentCoralSoft = Color(0xFF3A221C)
+val AmberHighlight = Color(0xFFE8B800)
+val TerracottaAccent = AccentCoral
 
 // Compatibility tokens
 val ForestGreen = ForestDeep
 val SageGreen = SageVibrant
-val WarmBeige = Color(0xFFEAE5D9)
-val AccentRed = TerracottaAccent
+val WarmBeige = Color(0xFFEEEEEA)
+val AccentRed = AccentCoral
 
 private val LightColorScheme = lightColorScheme(
-    primary = ForestDeep,
+    primary = Color(0xFF092414),
     onPrimary = Color.White,
-    primaryContainer = SageSoftPill,
-    onPrimaryContainer = ForestDeep,
-    secondary = SageVibrant,
+    primaryContainer = Color(0xFF1F3A28),
+    onPrimaryContainer = Color(0xFFD9F9DE),
+    secondary = Color(0xFF566157),
     onSecondary = Color.White,
-    secondaryContainer = WarmBeige,
-    onSecondaryContainer = TextPrimary,
-    tertiary = ForestAccent,
+    secondaryContainer = Color(0xFFD9E6D9),
+    onSecondaryContainer = Color(0xFF1B3624),
+    tertiary = Color(0xFF34161A),
     onTertiary = Color.White,
-    background = CanvasBg,
-    onBackground = TextPrimary,
-    surface = CardSurface,
-    onSurface = TextPrimary,
-    surfaceVariant = SageUltraLight,
-    onSurfaceVariant = TextSecondary,
-    outline = BorderCrisp,
-    outlineVariant = BorderCrisp.copy(alpha = 0.5f),
-    error = TerracottaAccent,
-    onError = Color.White
+    tertiaryContainer = Color(0xFF4D2B2F),
+    onTertiaryContainer = Color(0xFFFFECED),
+    background = Color(0xFFFAF9F6),
+    onBackground = Color(0xFF1A1C1A),
+    surface = Color(0xFFFFFFFF),
+    onSurface = Color(0xFF1A1C1A),
+    surfaceVariant = Color(0xFFDEE4DC),
+    onSurfaceVariant = Color(0xFF424843),
+    outline = Color(0xFF727972),
+    outlineVariant = Color(0xFFC2C8C0),
+    error = Color(0xFFBA1A1A),
+    onError = Color.White,
+    errorContainer = Color(0xFFFFDAD6),
+    onErrorContainer = Color(0xFF93000A)
 )
 
 private val DarkColorScheme = darkColorScheme(
-    primary = SageSoftPill,
-    onPrimary = InkBlack,
-    primaryContainer = Color(0xFF243325),
-    onPrimaryContainer = SageSoftPill,
-    secondary = SageVibrant,
-    onSecondary = InkBlack,
-    secondaryContainer = Color(0xFF202621),
-    onSecondaryContainer = SageSoftPill,
-    tertiary = SageVibrant,
-    onTertiary = InkBlack,
-    background = Color(0xFF111411),
-    onBackground = Color(0xFFF2F4F2),
-    surface = Color(0xFF1A1F1B),
-    onSurface = Color(0xFFF2F4F2),
-    surfaceVariant = Color(0xFF252C26),
-    onSurfaceVariant = Color(0xFFA1A8A1),
-    outline = Color(0xFF353D36),
-    outlineVariant = Color(0xFF2B332C),
-    error = TerracottaAccent,
-    onError = Color.White
+    primary = Color(0xFFE6EDE2),
+    onPrimary = Color(0xFF141C13),
+    primaryContainer = Color(0xFF233322),
+    onPrimaryContainer = Color(0xFFE6EDE2),
+    secondary = Color(0xFFB0B8AD),
+    onSecondary = Color(0xFF141C13),
+    secondaryContainer = Color(0xFF253424),
+    onSecondaryContainer = Color(0xFFE6EDE2),
+    tertiary = Color(0xFFEDBABE),
+    onTertiary = Color(0xFF48272B),
+    tertiaryContainer = Color(0xFF4D2B2F),
+    onTertiaryContainer = Color(0xFFFFECED),
+    background = Color(0xFF0E120E),
+    onBackground = Color(0xFFF4F6F0),
+    surface = Color(0xFF141914),
+    onSurface = Color(0xFFF4F6F0),
+    surfaceVariant = Color(0xFF2C362B),
+    onSurfaceVariant = Color(0xFFB0B8AD),
+    outline = Color(0xFF8C9689),
+    outlineVariant = Color(0xFF354034),
+    error = Color(0xFFFFB4AB),
+    onError = Color(0xFF690005),
+    errorContainer = Color(0xFF93000A),
+    onErrorContainer = Color(0xFFFFDAD6)
 )
 
 @Composable

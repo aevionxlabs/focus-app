@@ -73,6 +73,7 @@ class MainActivity : ComponentActivity() {
                 val tabBackStack = remember { mutableStateListOf(BottomTab.HOME) }
                 var showProfileScreen by remember { mutableStateOf(false) }
                 var showAlarmsScreen by remember { mutableStateOf(false) }
+                var alarmsInitialTab by remember { mutableIntStateOf(0) }
                 var showQuickActionSheet by remember { mutableStateOf(false) }
                 var showQuickAddTaskDialog by remember { mutableStateOf(false) }
                 var showQuickAddHabitDialog by remember { mutableStateOf(false) }
@@ -145,7 +146,11 @@ class MainActivity : ComponentActivity() {
                                     onNavigateToFocus = { navigateToTab(BottomTab.FOCUS) },
                                     onNavigateToHabits = { navigateToTab(BottomTab.HABITS) },
                                     onNavigateToGoals = { navigateToTab(BottomTab.STATS) },
-                                    onNavigateToProfile = { showProfileScreen = true }
+                                    onNavigateToProfile = { showProfileScreen = true },
+                                    onNavigateToAlarms = { tabIdx ->
+                                        alarmsInitialTab = tabIdx
+                                        showAlarmsScreen = true
+                                    }
                                 )
                                 BottomTab.HABITS -> HabitsScreen(viewModel = viewModel)
                                 BottomTab.STATS -> GoalsScreen(
@@ -179,7 +184,12 @@ class MainActivity : ComponentActivity() {
                         ) {
                             ProfileScreen(
                                 viewModel = viewModel,
-                                onNavigateBack = { showProfileScreen = false }
+                                onNavigateBack = { showProfileScreen = false },
+                                onOpenAlarmSettings = {
+                                    showProfileScreen = false
+                                    alarmsInitialTab = 2
+                                    showAlarmsScreen = true
+                                }
                             )
                         }
 
@@ -198,6 +208,7 @@ class MainActivity : ComponentActivity() {
                         ) {
                             AlarmsScreen(
                                 viewModel = viewModel,
+                                initialTab = alarmsInitialTab,
                                 onNavigateBack = { showAlarmsScreen = false }
                             )
                         }
@@ -264,6 +275,7 @@ class MainActivity : ComponentActivity() {
                                     icon = Icons.Rounded.Alarm,
                                     onClick = {
                                         showQuickActionSheet = false
+                                        alarmsInitialTab = 0
                                         showAlarmsScreen = true
                                     }
                                 )

@@ -49,12 +49,15 @@ fun HomeScreen(
     onNavigateToFocus: () -> Unit,
     onNavigateToHabits: () -> Unit,
     onNavigateToGoals: () -> Unit,
-    onNavigateToProfile: () -> Unit = {}
+    onNavigateToProfile: () -> Unit = {},
+    onNavigateToAlarms: (Int) -> Unit = {}
 ) {
     val habitsWithStatus by viewModel.habitsWithStatus.collectAsState()
     val pendingTasks by viewModel.pendingTasks.collectAsState()
     val completedTasks by viewModel.completedTasks.collectAsState()
     val focusSessions by viewModel.focusSessions.collectAsState()
+    val alarms by viewModel.alarms.collectAsState()
+    val wakeUpStats by viewModel.wakeUpStats.collectAsState()
     val focusState by FocusStateManager.state.collectAsState()
     val userProfile by com.focus.app.profile.ProfileManager.profileState.collectAsState()
     val updateInfo by com.focus.app.update.AppUpdateManager.updateInfo.collectAsState()
@@ -102,9 +105,9 @@ fun HomeScreen(
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 20.dp),
-        contentPadding = PaddingValues(top = 22.dp, bottom = 110.dp),
-        verticalArrangement = Arrangement.spacedBy(18.dp)
+            .padding(horizontal = 16.dp),
+        contentPadding = PaddingValues(top = 24.dp, bottom = 124.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         // 1. Top Bar: Animated Welcome Text + Transparent Glowing Glass Avatar
         item {
@@ -137,31 +140,51 @@ fun HomeScreen(
                         )
                     }
 
-                    // Frosted Glass Profile Avatar with subtle botanical glow ring
-                    Box(
-                        modifier = Modifier
-                            .size(48.dp)
-                            .shadow(
-                                elevation = 8.dp,
-                                shape = CircleShape,
-                                spotColor = MaterialTheme.colorScheme.primary.copy(alpha = avatarGlowAlpha * 0.55f)
-                            )
-                            .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.primary)
-                            .border(
-                                width = 1.5.dp,
-                                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = avatarGlowAlpha),
-                                shape = CircleShape
-                            )
-                            .bounceClick { onNavigateToProfile() },
-                        contentAlignment = Alignment.Center
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Text(
-                            text = userProfile.initials,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onPrimary
-                        )
+                        Box(
+                            modifier = Modifier
+                                .size(44.dp)
+                                .glassSurface(shape = CircleShape, elevation = 6.dp)
+                                .bounceClick { onNavigateToAlarms(0) },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Alarm,
+                                contentDescription = "Smart Math Alarms",
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+
+                        // Frosted Glass Profile Avatar with subtle botanical glow ring
+                        Box(
+                            modifier = Modifier
+                                .size(48.dp)
+                                .shadow(
+                                    elevation = 8.dp,
+                                    shape = CircleShape,
+                                    spotColor = MaterialTheme.colorScheme.primary.copy(alpha = avatarGlowAlpha * 0.55f)
+                                )
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.primary)
+                                .border(
+                                    width = 1.5.dp,
+                                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = avatarGlowAlpha),
+                                    shape = CircleShape
+                                )
+                                .bounceClick { onNavigateToProfile() },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = userProfile.initials,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onPrimary
+                            )
+                        }
                     }
                 }
             }
@@ -192,54 +215,38 @@ fun HomeScreen(
                 Surface(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(26.dp))
-                        .border(
-                            1.dp,
-                            Brush.linearGradient(
-                                colors = listOf(Color.White.copy(alpha = 0.34f), Color.White.copy(alpha = 0.06f))
-                            ),
-                            RoundedCornerShape(26.dp)
+                        .glassSurface(
+                            shape = RoundedCornerShape(32.dp),
+                            tintColor = MaterialTheme.colorScheme.primaryContainer,
+                            topAlpha = 0.90f,
+                            bottomAlpha = 0.80f,
+                            elevation = 8.dp
                         )
                         .bounceClick { onNavigateToHabits() },
-                    shape = RoundedCornerShape(26.dp),
-                    color = Color(0xFF223624), // Rich British Racing Pine
-                    shadowElevation = 8.dp
+                    shape = RoundedCornerShape(32.dp),
+                    color = Color.Transparent
                 ) {
                     Box(modifier = Modifier.fillMaxWidth()) {
-                        // Landscape scenic hill background effect
+                        // Soft emerald ambient glow inside hero glass card (Focus Glass aesthetic)
                         Canvas(
                             modifier = Modifier
                                 .matchParentSize()
-                                .clip(RoundedCornerShape(26.dp))
+                                .clip(RoundedCornerShape(32.dp))
                         ) {
                             val w = size.width
                             val h = size.height
-
                             drawCircle(
                                 brush = Brush.radialGradient(
-                                    colors = listOf(Color(0xFFE5B869).copy(alpha = 0.45f), Color.Transparent),
-                                    center = Offset(w * 0.78f, h * 0.25f),
-                                    radius = 70.dp.toPx()
+                                    colors = listOf(
+                                        Color(0xFFE6EDE2).copy(alpha = 0.16f),
+                                        Color.Transparent
+                                    ),
+                                    center = Offset(w * 0.85f, h * 0.15f),
+                                    radius = 96.dp.toPx()
                                 ),
-                                center = Offset(w * 0.78f, h * 0.25f),
-                                radius = 70.dp.toPx()
+                                center = Offset(w * 0.85f, h * 0.15f),
+                                radius = 96.dp.toPx()
                             )
-
-                            val path1 = Path().apply {
-                                moveTo(w * 0.5f, h)
-                                cubicTo(w * 0.65f, h * 0.45f, w * 0.85f, h * 0.55f, w, h * 0.35f)
-                                lineTo(w, h)
-                                close()
-                            }
-                            drawPath(path1, Color(0xFF2F4932).copy(alpha = 0.45f))
-
-                            val path2 = Path().apply {
-                                moveTo(w * 0.4f, h)
-                                cubicTo(w * 0.60f, h * 0.65f, w * 0.80f, h * 0.7f, w, h * 0.55f)
-                                lineTo(w, h)
-                                close()
-                            }
-                            drawPath(path2, Color(0xFF1B2B1D).copy(alpha = 0.65f))
                         }
 
                         Column(
@@ -354,21 +361,23 @@ fun HomeScreen(
             }
         }
 
-        // 3. Three Horizontal Feature Action Cards (Staggered Liquid Glass Tiles)
+        // 3. Three Horizontal Feature Action Cards (Equal-Height Focus Glass Tiles)
         item {
             StaggeredGlassEntry(index = 1) {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(IntrinsicSize.Max),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     FeatureCard(
                         title = "Habit Tracker",
-                        subtitle = "Build better daily habits",
+                        subtitle = "Build daily habits",
                         icon = Icons.Rounded.MenuBook,
-                        iconBg = Color(0xFFEFE6DC),
-                        iconTint = Color(0xFF6B5844),
-                        cardBg = Color(0xFFFAF7F2),
-                        modifier = Modifier.weight(1f),
+                        iconBg = Color(0xFFFEF2E2),
+                        iconTint = Color(0xFF9A5B13),
+                        cardBg = MaterialTheme.colorScheme.surface,
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
                         onClick = onNavigateToHabits
                     )
 
@@ -376,21 +385,21 @@ fun HomeScreen(
                         title = "Focus Mode",
                         subtitle = "Deep work & calm",
                         icon = Icons.Rounded.Spa,
-                        iconBg = Color(0xFFDCEADF),
-                        iconTint = Color(0xFF38573C),
-                        cardBg = Color(0xFFF1F6F2),
-                        modifier = Modifier.weight(1f),
+                        iconBg = MaterialTheme.colorScheme.secondaryContainer,
+                        iconTint = MaterialTheme.colorScheme.primary,
+                        cardBg = MaterialTheme.colorScheme.surface,
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
                         onClick = onNavigateToFocus
                     )
 
                     FeatureCard(
-                        title = "Stats & Trends",
-                        subtitle = "Track your growth",
+                        title = "Stats",
+                        subtitle = "Track growth",
                         icon = Icons.Rounded.BarChart,
-                        iconBg = Color(0xFFDFE6F2),
-                        iconTint = Color(0xFF3A537D),
-                        cardBg = Color(0xFFF3F6FA),
-                        modifier = Modifier.weight(1f),
+                        iconBg = MaterialTheme.colorScheme.surfaceVariant,
+                        iconTint = MaterialTheme.colorScheme.primary,
+                        cardBg = MaterialTheme.colorScheme.surface,
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
                         onClick = onNavigateToGoals
                     )
                 }
@@ -487,6 +496,75 @@ fun HomeScreen(
             }
         }
 
+        // Smart Math Alarm Quick Access Glass Strip
+        item {
+            val enabledAlarms = alarms.filter { it.isEnabled }
+            val nextAlarm = enabledAlarms.minByOrNull { com.focus.app.alarm.AlarmScheduler.computeNextTriggerMillis(it) }
+            val alarmSummary = if (nextAlarm != null) {
+                val period = if (nextAlarm.hour < 12) "AM" else "PM"
+                val h12 = when {
+                    nextAlarm.hour == 0 -> 12
+                    nextAlarm.hour > 12 -> nextAlarm.hour - 12
+                    else -> nextAlarm.hour
+                }
+                val timeStr = String.format("%d:%02d %s", h12, nextAlarm.minute, period)
+                "Next: $timeStr • ${wakeUpStats.currentWakeUpStreak}d wake streak"
+            } else {
+                "Schedule a wake-up math challenge alarm"
+            }
+
+            FocusCard(
+                modifier = Modifier.fillMaxWidth(),
+                cornerRadius = 28.dp,
+                onClick = { onNavigateToAlarms(0) }
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(40.dp)
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.secondaryContainer),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Alarm,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                        Column {
+                            Text(
+                                text = "Smart Math Alarm",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = alarmSummary,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                    Icon(
+                        imageVector = Icons.Rounded.ChevronRight,
+                        contentDescription = "Open Alarms",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        }
+
         // 6. Today's Checklist Section (from Reference Image 1)
         item {
             Row(
@@ -520,17 +598,17 @@ fun HomeScreen(
             }
         }
 
-        // 7. Compact Checklist Card Container (from Reference Image 1)
+        // 7. Compact Checklist Glass Container (Focus Glass)
         item {
             Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(22.dp),
-                color = MaterialTheme.colorScheme.surface,
-                border = androidx.compose.foundation.BorderStroke(
-                    1.dp,
-                    MaterialTheme.colorScheme.outline.copy(alpha = 0.55f)
-                ),
-                shadowElevation = 2.dp
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .glassSurface(
+                        shape = RoundedCornerShape(28.dp),
+                        elevation = 4.dp
+                    ),
+                shape = RoundedCornerShape(28.dp),
+                color = Color.Transparent
             ) {
                 Column(
                     modifier = Modifier.padding(vertical = 8.dp, horizontal = 12.dp),
@@ -644,62 +722,66 @@ private fun FeatureCard(
     Surface(
         modifier = modifier
             .glassSurface(
-                shape = RoundedCornerShape(20.dp),
+                shape = RoundedCornerShape(28.dp),
                 tintColor = tint,
                 elevation = 4.dp
             )
             .bounceClick { onClick() },
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(28.dp),
         color = Color.Transparent
     ) {
         Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(14.dp)
+                .fillMaxSize()
+                .padding(14.dp),
+            verticalArrangement = Arrangement.SpaceBetween
         ) {
-            Box(
-                modifier = Modifier
-                    .size(34.dp)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(iconBg),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = iconTint,
-                    modifier = Modifier.size(18.dp)
+            Column {
+                Box(
+                    modifier = Modifier
+                        .size(36.dp)
+                        .clip(CircleShape)
+                        .background(iconBg),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        tint = iconTint,
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    fontSize = 13.sp,
+                    maxLines = 1
+                )
+
+                Spacer(modifier = Modifier.height(2.dp))
+
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontSize = 11.sp,
+                    lineHeight = 14.sp,
+                    maxLines = 2
                 )
             }
-
-            Spacer(modifier = Modifier.height(14.dp))
-
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface,
-                fontSize = 13.sp
-            )
-
-            Spacer(modifier = Modifier.height(2.dp))
-
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontSize = 10.sp,
-                lineHeight = 13.sp,
-                maxLines = 2
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
 
             Icon(
                 imageVector = Icons.Rounded.ArrowForward,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                modifier = Modifier.size(13.dp)
+                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
+                modifier = Modifier
+                    .padding(top = 8.dp)
+                    .size(14.dp)
             )
         }
     }
@@ -786,10 +868,10 @@ private fun ProgressMetricCard(
 ) {
     Surface(
         modifier = modifier.glassSurface(
-            shape = RoundedCornerShape(20.dp),
+            shape = RoundedCornerShape(28.dp),
             elevation = 4.dp
         ),
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(28.dp),
         color = Color.Transparent
     ) {
         Column(
@@ -818,8 +900,8 @@ private fun ProgressMetricCard(
                 }
 
                 Surface(
-                    shape = RoundedCornerShape(8.dp),
-                    color = iconContainerColor.copy(alpha = 0.6f)
+                    shape = RoundedCornerShape(999.dp),
+                    color = iconContainerColor.copy(alpha = 0.85f)
                 ) {
                     Text(
                         text = badgeText,
@@ -827,7 +909,7 @@ private fun ProgressMetricCard(
                         fontWeight = FontWeight.Bold,
                         color = iconTint,
                         fontSize = 11.sp,
-                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                     )
                 }
             }

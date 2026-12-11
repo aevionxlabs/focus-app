@@ -53,15 +53,16 @@ import com.focus.app.ui.theme.AstryxShape
 fun AnimatedLiquidBackground(modifier: Modifier = Modifier) {
     val isDark = isSystemInDarkTheme()
     val bgColor = MaterialTheme.colorScheme.background
-    val primaryColor = MaterialTheme.colorScheme.primary
-    val secondaryColor = MaterialTheme.colorScheme.secondary
+    val primaryContainerColor = MaterialTheme.colorScheme.primaryContainer
+    val secondaryContainerColor = MaterialTheme.colorScheme.secondaryContainer
+    val surfaceVariantColor = MaterialTheme.colorScheme.surfaceVariant
 
     val transition = rememberInfiniteTransition(label = "liquidBg")
     val driftA by transition.animateFloat(
         initialValue = 0f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
-            animation = tween(16000, easing = FastOutSlowInEasing),
+            animation = tween(10000, easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse
         ),
         label = "driftA"
@@ -70,14 +71,14 @@ fun AnimatedLiquidBackground(modifier: Modifier = Modifier) {
         initialValue = 0f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
-            animation = tween(22000, easing = FastOutSlowInEasing),
+            animation = tween(14000, easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse
         ),
         label = "driftB"
     )
 
     val blurModifier = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
-        Modifier.blur(54.dp)
+        Modifier.blur(58.dp)
     } else {
         Modifier
     }
@@ -87,48 +88,49 @@ fun AnimatedLiquidBackground(modifier: Modifier = Modifier) {
             val w = size.width
             val h = size.height
 
-            val orb1Center = Offset(w * (0.28f + 0.34f * driftA), h * (0.18f + 0.14f * driftB))
+            // Top-right olive-emerald ambient glow
+            val orb1Center = Offset(w * (0.76f + 0.10f * driftA), h * (0.10f + 0.08f * driftB))
             drawCircle(
                 brush = Brush.radialGradient(
                     colors = listOf(
-                        secondaryColor.copy(alpha = if (isDark) 0.22f else 0.18f),
-                        primaryColor.copy(alpha = if (isDark) 0.12f else 0.08f),
+                        secondaryContainerColor.copy(alpha = if (isDark) 0.72f else 0.55f),
                         Color.Transparent
                     ),
                     center = orb1Center,
-                    radius = w * 0.72f
+                    radius = w * 0.74f
                 ),
                 center = orb1Center,
-                radius = w * 0.72f
+                radius = w * 0.74f
             )
 
-            val orb2Center = Offset(w * (0.82f - 0.30f * driftB), h * (0.50f + 0.16f * driftA))
+            // Mid-left primary container botanical glow
+            val orb2Center = Offset(w * (0.14f + 0.12f * driftB), h * (0.48f - 0.10f * driftA))
             drawCircle(
                 brush = Brush.radialGradient(
                     colors = listOf(
-                        Color(0xFFE8B800).copy(alpha = if (isDark) 0.12f else 0.14f),
+                        primaryContainerColor.copy(alpha = if (isDark) 0.60f else 0.20f),
                         Color.Transparent
                     ),
                     center = orb2Center,
-                    radius = w * 0.75f
+                    radius = w * 0.80f
                 ),
                 center = orb2Center,
-                radius = w * 0.75f
+                radius = w * 0.80f
             )
 
-            val orb3Center = Offset(w * (0.20f + 0.42f * driftB), h * (0.86f - 0.14f * driftA))
+            // Bottom-right soft olive surface glow
+            val orb3Center = Offset(w * (0.82f - 0.14f * driftA), h * (0.88f - 0.08f * driftB))
             drawCircle(
                 brush = Brush.radialGradient(
                     colors = listOf(
-                        primaryColor.copy(alpha = if (isDark) 0.20f else 0.14f),
-                        secondaryColor.copy(alpha = if (isDark) 0.10f else 0.08f),
+                        surfaceVariantColor.copy(alpha = if (isDark) 0.65f else 0.45f),
                         Color.Transparent
                     ),
                     center = orb3Center,
-                    radius = w * 0.74f
+                    radius = w * 0.68f
                 ),
                 center = orb3Center,
-                radius = w * 0.74f
+                radius = w * 0.68f
             )
         }
     }
@@ -174,10 +176,10 @@ fun StaggeredGlassEntry(
  */
 @Composable
 fun Modifier.glassSurface(
-    shape: Shape = RoundedCornerShape(22.dp),
+    shape: Shape = RoundedCornerShape(32.dp),
     tintColor: Color = MaterialTheme.colorScheme.surface,
     topAlpha: Float = 0.78f,
-    bottomAlpha: Float = 0.56f,
+    bottomAlpha: Float = 0.64f,
     borderAlpha: Float = 0.85f,
     elevation: Dp = 4.dp,
     isHighlighted: Boolean = false
@@ -185,8 +187,8 @@ fun Modifier.glassSurface(
     val isDark = isSystemInDarkTheme()
     val fillColors = if (isDark) {
         listOf(
-            tintColor.copy(alpha = 0.68f),
-            tintColor.copy(alpha = 0.48f)
+            tintColor.copy(alpha = 0.74f),
+            tintColor.copy(alpha = 0.58f)
         )
     } else {
         listOf(
@@ -196,27 +198,27 @@ fun Modifier.glassSurface(
     }
     val rimColors = if (isHighlighted) {
         listOf(
-            MaterialTheme.colorScheme.primary.copy(alpha = 0.60f),
-            Color.White.copy(alpha = if (isDark) 0.28f else 0.85f)
+            MaterialTheme.colorScheme.primary.copy(alpha = 0.55f),
+            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
         )
     } else if (isDark) {
         listOf(
-            Color.White.copy(alpha = 0.20f),
-            Color.White.copy(alpha = 0.06f)
+            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.72f),
+            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.36f)
         )
     } else {
         listOf(
             Color.White.copy(alpha = borderAlpha),
-            MaterialTheme.colorScheme.outline.copy(alpha = 0.38f)
+            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.52f)
         )
     }
 
     return this
         .shadow(
-            elevation = elevation,
+            elevation = if (isDark) 2.dp else elevation,
             shape = shape,
-            spotColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.10f),
-            ambientColor = Color.Black.copy(alpha = 0.05f)
+            spotColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.08f),
+            ambientColor = Color.Black.copy(alpha = 0.06f)
         )
         .clip(shape)
         .background(Brush.linearGradient(colors = fillColors))
@@ -233,7 +235,7 @@ fun Modifier.glassSurface(
 @Composable
 fun FocusCard(
     modifier: Modifier = Modifier,
-    cornerRadius: Dp = 22.dp,
+    cornerRadius: Dp = 28.dp,
     containerColor: Color = MaterialTheme.colorScheme.surface,
     borderColor: Color = MaterialTheme.colorScheme.outline.copy(alpha = 0.55f),
     elevation: Dp = 8.dp,
@@ -452,7 +454,7 @@ fun FocusButton(
         animationSpec = tween(durationMillis = 130, easing = AstryxMotion.EaseStandard),
         label = "btnScale"
     )
-    val shape = RoundedCornerShape(16.dp)
+    val shape = AstryxShape.RadiusPill
 
     Button(
         onClick = onClick,
@@ -545,7 +547,7 @@ fun EmptyState(
     modifier: Modifier = Modifier,
     icon: ImageVector? = null
 ) {
-    FocusCard(modifier = modifier, cornerRadius = 20.dp) {
+    FocusCard(modifier = modifier, cornerRadius = 28.dp) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()

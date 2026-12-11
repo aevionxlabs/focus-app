@@ -108,18 +108,48 @@ fun FocusScreen(
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 20.dp),
-        contentPadding = PaddingValues(top = 26.dp, bottom = 110.dp),
+            .padding(horizontal = 16.dp),
+        contentPadding = PaddingValues(top = 24.dp, bottom = 124.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(18.dp)
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         item {
-            Column(modifier = Modifier.fillMaxWidth()) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 Text(
                     text = "Focus Mode",
                     style = MaterialTheme.typography.headlineLarge,
+                    fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onBackground
                 )
+
+                Surface(
+                    shape = RoundedCornerShape(999.dp),
+                    color = Color.Transparent,
+                    modifier = Modifier.glassSurface(shape = RoundedCornerShape(999.dp), elevation = 4.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(5.dp)
+                    ) {
+                        Icon(
+                            imageVector = if (isDeviceAdminActive) Icons.Rounded.VerifiedUser else Icons.Rounded.Shield,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Text(
+                            text = if (isDeviceAdminActive) "Locked" else "Protected",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+                }
             }
         }
 
@@ -187,15 +217,11 @@ fun FocusScreen(
 
             Box(
                 modifier = Modifier
-                    .size(270.dp)
-                    .clip(CircleShape)
-                    .background(
-                        androidx.compose.ui.graphics.Brush.radialGradient(
-                            colors = listOf(
-                                MaterialTheme.colorScheme.primary.copy(alpha = if (focusState.isActive) 0.14f else 0.06f),
-                                Color.Transparent
-                            )
-                        )
+                    .size(230.dp)
+                    .glassSurface(
+                        shape = CircleShape,
+                        tintColor = MaterialTheme.colorScheme.surface,
+                        elevation = 12.dp
                     )
                     .then(
                         if (!focusState.isActive) {
@@ -290,27 +316,28 @@ fun FocusScreen(
                     val isStandard = selectedMode == FocusStateManager.FocusMode.STANDARD
                     Surface(
                         onClick = { selectedMode = FocusStateManager.FocusMode.STANDARD },
-                        shape = RoundedCornerShape(16.dp),
+                        shape = RoundedCornerShape(999.dp),
                         color = Color.Transparent,
                         modifier = Modifier
                             .weight(1f)
                             .glassSurface(
-                                shape = RoundedCornerShape(16.dp),
-                                tintColor = if (isStandard) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
-                                elevation = if (isStandard) 6.dp else 3.dp
+                                shape = RoundedCornerShape(999.dp),
+                                tintColor = if (isStandard) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surface,
+                                elevation = if (isStandard) 6.dp else 3.dp,
+                                isHighlighted = isStandard
                             )
                     ) {
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(vertical = 14.dp),
+                                .padding(vertical = 13.dp),
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
                                 text = "Focus",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.SemiBold,
-                                color = if (isStandard) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                                color = if (isStandard) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
                                 textAlign = TextAlign.Center
                             )
                         }
@@ -319,27 +346,28 @@ fun FocusScreen(
                     val isUltra = selectedMode == FocusStateManager.FocusMode.ULTRA
                     Surface(
                         onClick = { selectedMode = FocusStateManager.FocusMode.ULTRA },
-                        shape = RoundedCornerShape(16.dp),
+                        shape = RoundedCornerShape(999.dp),
                         color = Color.Transparent,
                         modifier = Modifier
                             .weight(1f)
                             .glassSurface(
-                                shape = RoundedCornerShape(16.dp),
-                                tintColor = if (isUltra) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
-                                elevation = if (isUltra) 6.dp else 3.dp
+                                shape = RoundedCornerShape(999.dp),
+                                tintColor = if (isUltra) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surface,
+                                elevation = if (isUltra) 6.dp else 3.dp,
+                                isHighlighted = isUltra
                             )
                     ) {
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(vertical = 14.dp),
+                                .padding(vertical = 13.dp),
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
                                 text = "Ultra",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.SemiBold,
-                                color = if (isUltra) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                                color = if (isUltra) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
                                 textAlign = TextAlign.Center
                             )
                         }
@@ -422,7 +450,7 @@ fun FocusScreen(
         if (!focusState.isActive) {
             item {
                 FocusCard(
-                    cornerRadius = 20.dp,
+                    cornerRadius = 28.dp,
                     containerColor = MaterialTheme.colorScheme.surface
                 ) {
                     Column(
@@ -480,11 +508,11 @@ fun FocusScreen(
                                             textAlign = TextAlign.Center
                                         )
                                     },
-                                    shape = RoundedCornerShape(12.dp),
+                                    shape = RoundedCornerShape(999.dp),
                                     modifier = Modifier.weight(1f),
                                     colors = FilterChipDefaults.filterChipColors(
-                                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                                        selectedLabelColor = MaterialTheme.colorScheme.primary,
+                                        selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                        selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer,
                                         containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
                                     ),
                                     border = FilterChipDefaults.filterChipBorder(
@@ -502,11 +530,11 @@ fun FocusScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clickable { showCustomDurationDialog = true },
-                            shape = RoundedCornerShape(12.dp),
-                            color = if (isCustom) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                            shape = RoundedCornerShape(999.dp),
+                            color = if (isCustom) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
                             border = androidx.compose.foundation.BorderStroke(
                                 1.dp,
-                                if (isCustom) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)
+                                if (isCustom) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
                             )
                         ) {
                             Row(
@@ -546,7 +574,7 @@ fun FocusScreen(
         item {
             val blockedCount = installedApps.count { it.isBlocked }
             FocusCard(
-                cornerRadius = 20.dp,
+                cornerRadius = 28.dp,
                 onClick = { showAppBlockerSheet = true }
             ) {
                 Row(

@@ -68,12 +68,11 @@ fun WeeklyDateSelector(
                     .then(
                         if (isSelected) {
                             Modifier
-                                .clip(RoundedCornerShape(16.dp))
+                                .clip(RoundedCornerShape(999.dp))
                                 .background(containerColor)
-                                .border(1.5.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(16.dp))
                         } else {
                             Modifier.glassSurface(
-                                shape = RoundedCornerShape(16.dp),
+                                shape = RoundedCornerShape(999.dp),
                                 tintColor = MaterialTheme.colorScheme.surface,
                                 elevation = 2.dp
                             )
@@ -224,14 +223,14 @@ fun CompactTaskCard(
         modifier = modifier
             .fillMaxWidth()
             .glassSurface(
-                shape = RoundedCornerShape(18.dp),
+                shape = RoundedCornerShape(28.dp),
                 tintColor = if (isActive) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
                 topAlpha = if (isActive) 0.72f else 0.74f,
-                bottomAlpha = if (isActive) 0.45f else 0.48f,
+                bottomAlpha = if (isActive) 0.45f else 0.56f,
                 elevation = 4.dp
             )
             .clickable { onToggle() },
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(28.dp),
         color = Color.Transparent
     ) {
         Row(
@@ -313,10 +312,10 @@ fun MomentumCard(
         modifier = modifier
             .fillMaxWidth()
             .glassSurface(
-                shape = RoundedCornerShape(24.dp),
+                shape = RoundedCornerShape(28.dp),
                 elevation = 6.dp
             ),
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(28.dp),
         color = Color.Transparent
     ) {
         Column(modifier = Modifier.padding(20.dp)) {

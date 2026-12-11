@@ -39,7 +39,8 @@ import java.time.format.DateTimeFormatter
 enum class StatsTab(val title: String) {
     STATS("Stats"),
     CALENDAR("Calendar"),
-    GOALS("Goals")
+    GOALS("Goals"),
+    WAKE_UP("Wake-Up")
 }
 
 @Composable
@@ -55,6 +56,8 @@ fun GoalsScreen(
     val completedTasks by viewModel.completedTasks.collectAsState()
     val allCompletions by viewModel.allCompletions.collectAsState()
     val focusSessions by viewModel.focusSessions.collectAsState()
+    val alarmLogs by viewModel.alarmLogs.collectAsState()
+    val wakeUpStats by viewModel.wakeUpStats.collectAsState()
 
     var activeTab by remember { mutableStateOf(StatsTab.STATS) }
     var showAddGoalDialog by remember { mutableStateOf(false) }
@@ -68,8 +71,8 @@ fun GoalsScreen(
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 20.dp),
-        contentPadding = PaddingValues(top = 22.dp, bottom = 110.dp),
+            .padding(horizontal = 16.dp),
+        contentPadding = PaddingValues(top = 24.dp, bottom = 124.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         // 1. Top Bar: Settings Icon + Title (from Reference Image 1)
@@ -129,40 +132,41 @@ fun GoalsScreen(
             }
         }
 
-        // 2. View Mode Selector: Stats | Calendar | Goals (Botanical Glass Switcher)
+        // 2. View Mode Selector: Stats | Calendar | Goals | Wake-Up (Focus Glass Pill Switcher)
         item {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .glassSurface(shape = RoundedCornerShape(16.dp), elevation = 4.dp)
+                    .glassSurface(shape = RoundedCornerShape(999.dp), elevation = 4.dp)
                     .padding(4.dp),
                 horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 StatsTab.values().forEach { tab ->
                     val isSelected = activeTab == tab
                     val bg by animateColorAsState(
-                        targetValue = if (isSelected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
+                        targetValue = if (isSelected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
                         label = "statsTabBg"
                     )
                     val rim by animateColorAsState(
-                        targetValue = if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.25f) else Color.Transparent,
+                        targetValue = if (isSelected) MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f) else Color.Transparent,
                         label = "statsTabRim"
                     )
                     Box(
                         modifier = Modifier
                             .weight(1f)
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(RoundedCornerShape(999.dp))
                             .background(bg)
-                            .border(0.8.dp, rim, RoundedCornerShape(12.dp))
+                            .border(0.8.dp, rim, RoundedCornerShape(999.dp))
                             .clickable { activeTab = tab }
-                            .padding(vertical = 8.dp),
+                            .padding(vertical = 9.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
                             text = tab.title,
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                            color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                            color = if (isSelected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1
                         )
                     }
                 }
@@ -177,8 +181,8 @@ fun GoalsScreen(
                     Surface(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .glassSurface(shape = RoundedCornerShape(22.dp), elevation = 4.dp),
-                        shape = RoundedCornerShape(22.dp),
+                            .glassSurface(shape = RoundedCornerShape(28.dp), elevation = 4.dp),
+                        shape = RoundedCornerShape(28.dp),
                         color = Color.Transparent
                     ) {
                         Column(modifier = Modifier.padding(18.dp)) {
@@ -372,8 +376,8 @@ fun GoalsScreen(
                     Surface(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .glassSurface(shape = RoundedCornerShape(22.dp), elevation = 4.dp),
-                        shape = RoundedCornerShape(22.dp),
+                            .glassSurface(shape = RoundedCornerShape(28.dp), elevation = 4.dp),
+                        shape = RoundedCornerShape(28.dp),
                         color = Color.Transparent
                     ) {
                         Column(modifier = Modifier.padding(18.dp)) {
@@ -564,8 +568,8 @@ fun GoalsScreen(
                     Surface(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .glassSurface(shape = RoundedCornerShape(22.dp), elevation = 4.dp),
-                        shape = RoundedCornerShape(22.dp),
+                            .glassSurface(shape = RoundedCornerShape(28.dp), elevation = 4.dp),
+                        shape = RoundedCornerShape(28.dp),
                         color = Color.Transparent
                     ) {
                         Column(modifier = Modifier.padding(18.dp)) {
@@ -724,8 +728,8 @@ fun GoalsScreen(
                     Surface(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .glassSurface(shape = RoundedCornerShape(22.dp), elevation = 4.dp),
-                        shape = RoundedCornerShape(22.dp),
+                            .glassSurface(shape = RoundedCornerShape(28.dp), elevation = 4.dp),
+                        shape = RoundedCornerShape(28.dp),
                         color = Color.Transparent
                     ) {
                         Column(
@@ -839,6 +843,15 @@ fun GoalsScreen(
                             onEdit = { goalToEdit = goal }
                         )
                     }
+                }
+            }
+
+            StatsTab.WAKE_UP -> {
+                item {
+                    WakeUpStatsContent(
+                        stats = wakeUpStats,
+                        alarmLogs = alarmLogs
+                    )
                 }
             }
         }
