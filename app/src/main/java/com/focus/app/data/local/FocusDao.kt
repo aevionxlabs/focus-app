@@ -88,5 +88,40 @@ interface FocusDao {
 
     @Delete
     suspend fun deleteBlockedApp(app: BlockedAppEntity)
+
+    // Alarms
+    @Query("SELECT * FROM alarms ORDER BY hour ASC, minute ASC, id ASC")
+    fun getAllAlarms(): Flow<List<AlarmEntity>>
+
+    @Query("SELECT * FROM alarms")
+    suspend fun getAllAlarmsDirect(): List<AlarmEntity>
+
+    @Query("SELECT * FROM alarms WHERE id = :id LIMIT 1")
+    suspend fun getAlarmById(id: Long): AlarmEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAlarm(alarm: AlarmEntity): Long
+
+    @Update
+    suspend fun updateAlarm(alarm: AlarmEntity)
+
+    @Delete
+    suspend fun deleteAlarm(alarm: AlarmEntity)
+
+    // Alarm Wake-Up Logs
+    @Query("SELECT * FROM alarm_logs ORDER BY triggeredAt DESC")
+    fun getAllAlarmLogs(): Flow<List<AlarmWakeLogEntity>>
+
+    @Query("SELECT * FROM alarm_logs ORDER BY triggeredAt DESC")
+    suspend fun getAllAlarmLogsDirect(): List<AlarmWakeLogEntity>
+
+    @Insert
+    suspend fun insertAlarmLog(log: AlarmWakeLogEntity): Long
+
+    @Query("SELECT * FROM alarm_logs WHERE id = :id LIMIT 1")
+    suspend fun getAlarmLogById(id: Long): AlarmWakeLogEntity?
+
+    @Update
+    suspend fun updateAlarmLog(log: AlarmWakeLogEntity)
 }
 

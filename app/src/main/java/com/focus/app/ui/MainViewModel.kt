@@ -7,6 +7,10 @@ import android.graphics.drawable.Drawable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.focus.app.FocusApplication
+import com.focus.app.alarm.AlarmScheduler
+import com.focus.app.alarm.AlarmSettingsManager
+import com.focus.app.alarm.WakeUpStats
+import com.focus.app.alarm.WakeUpStatsCalculator
 import com.focus.app.data.local.*
 import com.focus.app.data.repository.FocusRepository
 import kotlinx.coroutines.Dispatchers
@@ -85,6 +89,25 @@ class MainViewModel : ViewModel() {
     // Focus sessions history
     val focusSessions = repo.focusSessions
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    // Alarms & Wake-Up Statistics
+    val alarms = repo.alarms
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val alarmLogs = repo.alarmLogs
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val wakeUpStats: StateFlow<WakeUpStats> = combine(
+        alarms,
+        alarmLogs,
+        AlarmSettingsManager.settings
+    ) { alarmList, logsList, settings ->
+        WakeUpStatsCalculator.calculate(
+            alarms = alarmList,
+            logs = logsList,
+            persistedBestStreak = settings.bestWakeUpStreak
+        )
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), WakeUpStats())
 
     // Unified streak across habits, completed to-do tasks, and focus sessions
     val overallStreak: StateFlow<Int> = combine(
@@ -287,6 +310,36 @@ class MainViewModel : ViewModel() {
     fun deleteGoal(goal: GoalEntity) {
         viewModelScope.launch {
             repo.deleteGoal(goal)
+        }
+    }
+
+    // Alarm Actions
+    fun saveAlarm(context: Context, alarm: AlarmEntity) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val savedId = if (alarm.id == 0L) {
+                repo.insertAlarm(alarm)
+            } else {
+                repo.updateAlarm(alarm)
+                alarm.id
+            }
+            val persisted = alarm.copy(id = savedId)
+            if (persisted.isEnabled) {
+                AlarmScheduler.scheduleAlarm(context, persisted)
+            } else {
+                AlarmScheduler.cancelAlarm(context, persisted.id)
+            }
+        }
+    }
+
+    fun toggleAlarmEnabled(context: Context, alarm: AlarmEntity) {
+        val updated = alarm.copy(isEnabled = !alarm.isEnabled)
+        saveAlarm(context, updated)
+    }
+
+    fun deleteAlarm(context: Context, alarm: AlarmEntity) {
+        viewModelScope.launch(Dispatchers.IO) {
+            AlarmScheduler.cancelAlarm(context, alarm.id)
+            repo.deleteAlarm(alarm)
         }
     }
 

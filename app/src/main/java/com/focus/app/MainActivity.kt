@@ -1,5 +1,6 @@
 package com.focus.app
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -23,11 +24,14 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.focus.app.alarm.AlarmSessionManager
+import com.focus.app.alarm.MathAlarmActivity
 import com.focus.app.ui.MainViewModel
 import com.focus.app.ui.components.AnimatedLiquidBackground
 import com.focus.app.ui.components.FocusBottomNavigation
 import com.focus.app.ui.components.bounceClick
 import com.focus.app.ui.components.glassSurface
+import com.focus.app.ui.screens.AlarmsScreen
 import com.focus.app.ui.screens.FocusScreen
 import com.focus.app.ui.screens.GoalsScreen
 import com.focus.app.ui.screens.HabitsScreen
@@ -47,6 +51,18 @@ class MainActivity : ComponentActivity() {
 
     private val viewModel: MainViewModel by viewModels()
 
+    override fun onResume() {
+        super.onResume()
+        // If an unfinished math alarm session is active, bring the lock-in challenge back to front
+        if (AlarmSessionManager.restore(this) != null) {
+            startActivity(
+                Intent(this, MathAlarmActivity::class.java).apply {
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                }
+            )
+        }
+    }
+
     @OptIn(ExperimentalMaterial3Api::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -56,6 +72,7 @@ class MainActivity : ComponentActivity() {
                 var currentTab by remember { mutableStateOf(BottomTab.HOME) }
                 val tabBackStack = remember { mutableStateListOf(BottomTab.HOME) }
                 var showProfileScreen by remember { mutableStateOf(false) }
+                var showAlarmsScreen by remember { mutableStateOf(false) }
                 var showQuickActionSheet by remember { mutableStateOf(false) }
                 var showQuickAddTaskDialog by remember { mutableStateOf(false) }
                 var showQuickAddHabitDialog by remember { mutableStateOf(false) }
@@ -80,6 +97,7 @@ class MainActivity : ComponentActivity() {
 
                 BackHandler(enabled = true) {
                     when {
+                        showAlarmsScreen -> showAlarmsScreen = false
                         showProfileScreen -> showProfileScreen = false
                         showQuickAddTaskDialog -> showQuickAddTaskDialog = false
                         showQuickAddHabitDialog -> showQuickAddHabitDialog = false
@@ -164,6 +182,25 @@ class MainActivity : ComponentActivity() {
                                 onNavigateBack = { showProfileScreen = false }
                             )
                         }
+
+                        // Slide-up Animation for Smart Math Alarms Screen
+                        AnimatedVisibility(
+                            visible = showAlarmsScreen,
+                            enter = slideInVertically(
+                                initialOffsetY = { it },
+                                animationSpec = spring(dampingRatio = Spring.DampingRatioLowBouncy, stiffness = Spring.StiffnessMediumLow)
+                            ) + fadeIn(animationSpec = tween(300)),
+                            exit = slideOutVertically(
+                                targetOffsetY = { it },
+                                animationSpec = tween(260)
+                            ) + fadeOut(animationSpec = tween(200)),
+                            modifier = Modifier.fillMaxSize()
+                        ) {
+                            AlarmsScreen(
+                                viewModel = viewModel,
+                                onNavigateBack = { showAlarmsScreen = false }
+                            )
+                        }
                     }
                 }
 
@@ -217,6 +254,17 @@ class MainActivity : ComponentActivity() {
                                     onClick = {
                                         showQuickActionSheet = false
                                         navigateToTab(BottomTab.FOCUS)
+                                    }
+                                )
+
+                                // Smart Math Alarm
+                                QuickActionRow(
+                                    title = "Smart Math Alarm",
+                                    subtitle = "Schedule wake-up alarms with math challenges",
+                                    icon = Icons.Rounded.Alarm,
+                                    onClick = {
+                                        showQuickActionSheet = false
+                                        showAlarmsScreen = true
                                     }
                                 )
 

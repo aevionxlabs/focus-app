@@ -56,3 +56,33 @@ data class BlockedAppEntity(
     val isBlocked: Boolean = true
 )
 
+@Entity(tableName = "alarms")
+data class AlarmEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val label: String = "Morning Alarm",
+    val hour: Int,
+    val minute: Int,
+    val repeatDays: String = "", // Empty = one-time, or comma-separated ISO weekdays "1,2,3,4,5,6,7"
+    val isEnabled: Boolean = true,
+    val mathEnabled: Boolean = true,
+    val questionCount: Int = 3,
+    val startingDifficulty: String = "EASY", // EASY, MEDIUM, HARD
+    val smartProgression: Boolean = true,
+    val createdAt: Long = System.currentTimeMillis()
+)
+
+@Entity(tableName = "alarm_logs")
+data class AlarmWakeLogEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val alarmId: Long,
+    val alarmLabel: String,
+    val date: String, // YYYY-MM-DD local date
+    val triggeredAt: Long,
+    val completedAt: Long? = null,
+    val completed: Boolean = false,
+    val completionSeconds: Long = 0,
+    val incorrectAttempts: Int = 0,
+    val questionsSolved: Int = 0,
+    val questionCount: Int = 3
+)
+

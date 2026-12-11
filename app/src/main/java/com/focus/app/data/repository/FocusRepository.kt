@@ -78,6 +78,21 @@ class FocusRepository(private val dao: FocusDao) {
         dao.insertBlockedApp(BlockedAppEntity(packageName = packageName, appName = appName, isBlocked = isBlocked))
     }
 
+    // Alarms & Wake-Up Logs
+    val alarms: Flow<List<AlarmEntity>> = dao.getAllAlarms()
+    val alarmLogs: Flow<List<AlarmWakeLogEntity>> = dao.getAllAlarmLogs()
+
+    suspend fun getAllAlarmsDirect(): List<AlarmEntity> = dao.getAllAlarmsDirect()
+    suspend fun getAlarmById(id: Long): AlarmEntity? = dao.getAlarmById(id)
+    suspend fun insertAlarm(alarm: AlarmEntity): Long = dao.insertAlarm(alarm)
+    suspend fun updateAlarm(alarm: AlarmEntity) = dao.updateAlarm(alarm)
+    suspend fun deleteAlarm(alarm: AlarmEntity) = dao.deleteAlarm(alarm)
+
+    suspend fun insertAlarmLog(log: AlarmWakeLogEntity): Long = dao.insertAlarmLog(log)
+    suspend fun getAlarmLogById(id: Long): AlarmWakeLogEntity? = dao.getAlarmLogById(id)
+    suspend fun updateAlarmLog(log: AlarmWakeLogEntity) = dao.updateAlarmLog(log)
+    suspend fun getAllAlarmLogsDirect(): List<AlarmWakeLogEntity> = dao.getAllAlarmLogsDirect()
+
     companion object {
         fun todayString(): String = LocalDate.now().format(DateTimeFormatter.ISO_LOCAL_DATE)
     }
