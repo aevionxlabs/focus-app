@@ -190,4 +190,18 @@ class MathAlarmUnitTest {
         )
         assertEquals(AlarmSoundOption.MORNING_BELL, AlarmSettingsManager.pickSound(manual, Random(0)))
     }
+
+    @Test
+    fun twelveHourConversion_handlesAmPmMidnightAndNoon() {
+        assertEquals(0, AlarmScheduler.to24Hour(12, isPm = false))
+        assertEquals(7, AlarmScheduler.to24Hour(7, isPm = false))
+        assertEquals(12, AlarmScheduler.to24Hour(12, isPm = true))
+        assertEquals(19, AlarmScheduler.to24Hour(7, isPm = true))
+        assertEquals(23, AlarmScheduler.to24Hour(11, isPm = true))
+
+        assertEquals(12 to false, AlarmScheduler.to12Hour(0))
+        assertEquals(7 to false, AlarmScheduler.to12Hour(7))
+        assertEquals(12 to true, AlarmScheduler.to12Hour(12))
+        assertEquals(7 to true, AlarmScheduler.to12Hour(19))
+    }
 }

@@ -22,6 +22,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
@@ -34,7 +35,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -895,8 +899,16 @@ private fun AlarmEditDialog(
     onDismiss: () -> Unit,
     onSave: (AlarmEntity) -> Unit
 ) {
-    var hour by remember { mutableIntStateOf(initialAlarm?.hour ?: 7) }
+    val (initHour12, initIsPm) = remember(initialAlarm) {
+        AlarmScheduler.to12Hour(initialAlarm?.hour ?: 7)
+    }
+    var hour12 by remember { mutableIntStateOf(initHour12) }
     var minute by remember { mutableIntStateOf(initialAlarm?.minute ?: 0) }
+    var isPm by remember { mutableStateOf(initIsPm) }
+    var hourText by remember { mutableStateOf(String.format(Locale.getDefault(), "%02d", initHour12)) }
+    var minuteText by remember { mutableStateOf(String.format(Locale.getDefault(), "%02d", initialAlarm?.minute ?: 0)) }
+    var timeError by remember { mutableStateOf<String?>(null) }
+
     var label by remember { mutableStateOf(initialAlarm?.label ?: "Morning Alarm") }
     var repeatDays by remember {
         mutableStateOf(
@@ -914,7 +926,7 @@ private fun AlarmEditDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(28.dp),
         title = {
             Text(
                 text = if (initialAlarm == null) "New Smart Alarm" else "Edit Alarm",
@@ -923,22 +935,103 @@ private fun AlarmEditDialog(
         },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                // Hour & Minute Steppers
+                // Manual Entry + Stepper Arrows (12h) + AM/PM Selector
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    TimeSpinnerColumn(
-                        value = hour,
-                        max = 23,
-                        onChange = { hour = it }
+                    TimeInputColumn(
+                        label = "Hour",
+                        text = hourText,
+                        onTextChange = { raw ->
+                            val digits = raw.filter { it.isDigit() }.take(2)
+                            hourText = digits
+                            timeError = null
+                            digits.toIntOrNull()?.takeIf { it in 1..12 }?.let { hour12 = it }
+                        },
+                        onStepUp = {
+                            val next = if (hour12 >= 12) 1 else hour12 + 1
+                            hour12 = next
+                            hourText = String.format(Locale.getDefault(), "%02d", next)
+                            timeError = null
+                        },
+                        onStepDown = {
+                            val next = if (hour12 <= 1) 12 else hour12 - 1
+                            hour12 = next
+                            hourText = String.format(Locale.getDefault(), "%02d", next)
+                            timeError = null
+                        }
                     )
-                    Text(" : ", fontSize = 32.sp, fontWeight = FontWeight.Bold)
-                    TimeSpinnerColumn(
-                        value = minute,
-                        max = 59,
-                        onChange = { minute = it }
+
+                    Text(
+                        text = ":",
+                        fontSize = 28.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(horizontal = 6.dp)
+                    )
+
+                    TimeInputColumn(
+                        label = "Min",
+                        text = minuteText,
+                        imeAction = ImeAction.Done,
+                        onTextChange = { raw ->
+                            val digits = raw.filter { it.isDigit() }.take(2)
+                            minuteText = digits
+                            timeError = null
+                            digits.toIntOrNull()?.takeIf { it in 0..59 }?.let { minute = it }
+                        },
+                        onStepUp = {
+                            val next = if (minute >= 59) 0 else minute + 1
+                            minute = next
+                            minuteText = String.format(Locale.getDefault(), "%02d", next)
+                            timeError = null
+                        },
+                        onStepDown = {
+                            val next = if (minute <= 0) 59 else minute - 1
+                            minute = next
+                            minuteText = String.format(Locale.getDefault(), "%02d", next)
+                            timeError = null
+                        }
+                    )
+
+                    Spacer(modifier = Modifier.width(12.dp))
+
+                    // AM / PM Pill Switcher
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        listOf(false to "AM", true to "PM").forEach { (pmValue, labelText) ->
+                            val selected = isPm == pmValue
+                            Surface(
+                                onClick = { isPm = pmValue },
+                                shape = RoundedCornerShape(999.dp),
+                                color = if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+                                border = androidx.compose.foundation.BorderStroke(
+                                    1.dp,
+                                    if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
+                                )
+                            ) {
+                                Text(
+                                    text = labelText,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    color = if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp)
+                                )
+                            }
+                        }
+                    }
+                }
+
+                if (timeError != null) {
+                    Text(
+                        text = timeError!!,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.error,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth()
                     )
                 }
 
@@ -999,13 +1092,20 @@ private fun AlarmEditDialog(
         confirmButton = {
             Button(
                 onClick = {
+                    val parsedHour = hourText.toIntOrNull()
+                    val parsedMin = minuteText.toIntOrNull()
+                    if (parsedHour == null || parsedHour !in 1..12 || parsedMin == null || parsedMin !in 0..59) {
+                        timeError = "Enter Hour (1–12) and Min (00–59)"
+                        return@Button
+                    }
+                    val hour24 = AlarmScheduler.to24Hour(parsedHour, isPm)
                     val repeatCsv = repeatDays.sorted().joinToString(",")
                     onSave(
                         AlarmEntity(
                             id = initialAlarm?.id ?: 0L,
                             label = label.trim().ifBlank { "Morning Alarm" },
-                            hour = hour,
-                            minute = minute,
+                            hour = hour24,
+                            minute = parsedMin,
                             repeatDays = repeatCsv,
                             isEnabled = true,
                             mathEnabled = mathEnabled,
@@ -1015,7 +1115,7 @@ private fun AlarmEditDialog(
                         )
                     )
                 },
-                shape = RoundedCornerShape(12.dp)
+                shape = RoundedCornerShape(999.dp)
             ) {
                 Text("Save Alarm")
             }
@@ -1027,22 +1127,42 @@ private fun AlarmEditDialog(
 }
 
 @Composable
-private fun TimeSpinnerColumn(
-    value: Int,
-    max: Int,
-    onChange: (Int) -> Unit
+private fun TimeInputColumn(
+    label: String,
+    text: String,
+    imeAction: ImeAction = ImeAction.Next,
+    onTextChange: (String) -> Unit,
+    onStepUp: () -> Unit,
+    onStepDown: () -> Unit
 ) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        IconButton(onClick = { onChange(if (value >= max) 0 else value + 1) }) {
-            Icon(Icons.Rounded.KeyboardArrowUp, contentDescription = "Increase")
+        IconButton(onClick = onStepUp, modifier = Modifier.size(34.dp)) {
+            Icon(Icons.Rounded.KeyboardArrowUp, contentDescription = "Increase $label")
         }
-        Text(
-            text = String.format(Locale.getDefault(), "%02d", value),
-            fontSize = 32.sp,
-            fontWeight = FontWeight.Bold
+        OutlinedTextField(
+            value = text,
+            onValueChange = onTextChange,
+            singleLine = true,
+            textStyle = TextStyle(
+                fontSize = 24.sp,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center
+            ),
+            keyboardOptions = KeyboardOptions(
+                keyboardType = KeyboardType.Number,
+                imeAction = imeAction
+            ),
+            shape = RoundedCornerShape(16.dp),
+            modifier = Modifier.width(74.dp)
         )
-        IconButton(onClick = { onChange(if (value <= 0) max else value - 1) }) {
-            Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = "Decrease")
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 2.dp)
+        )
+        IconButton(onClick = onStepDown, modifier = Modifier.size(34.dp)) {
+            Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = "Decrease $label")
         }
     }
 }

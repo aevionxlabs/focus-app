@@ -60,6 +60,26 @@ object AlarmScheduler {
             .toSet()
     }
 
+    fun to24Hour(hour12: Int, isPm: Boolean): Int {
+        val h = hour12.coerceIn(1, 12)
+        return when {
+            isPm && h < 12 -> h + 12
+            !isPm && h == 12 -> 0
+            else -> h
+        }
+    }
+
+    fun to12Hour(hour24: Int): Pair<Int, Boolean> {
+        val h = hour24.coerceIn(0, 23)
+        val isPm = h >= 12
+        val hour12 = when {
+            h == 0 -> 12
+            h > 12 -> h - 12
+            else -> h
+        }
+        return hour12 to isPm
+    }
+
     fun scheduleAlarm(context: Context, alarm: AlarmEntity): Long? {
         if (!alarm.isEnabled) {
             cancelAlarm(context, alarm.id)

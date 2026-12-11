@@ -1,7 +1,7 @@
 {
-  "versionCode": 8,
-  "versionName": "1.5.0",
-  "releaseNotes": "• Focus Glass UI redesign across Home, Habits, Stats, Calendar & Focus Mode\n• Floating frosted glass navigation dock & dark botanical olive atmosphere\n• Smart Math Challenge Alarm with progressive difficulty, gradual volume, random sounds & wake-up streaks",
-  "apkUrl": "https://github.com/aevionxlabs/focus-app/releases/download/v1.5.0/FOCUS-release.apk",
+  "versionCode": 9,
+  "versionName": "1.5.1",
+  "releaseNotes": "• Added AM/PM toggle & direct manual Hour/Minute input for Smart Math Alarms\n• Focus Glass UI redesign across Home, Habits, Stats, Calendar & Focus Mode\n• Smart Math Challenge Alarm with progressive difficulty, gradual volume, random sounds & wake-up streaks",
+  "apkUrl": "https://github.com/aevionxlabs/focus-app/releases/download/v1.5.1/FOCUS-release.apk",
   "mandatory": false
 }
